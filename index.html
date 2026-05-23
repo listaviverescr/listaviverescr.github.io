@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#16a34a">
+<title>Lista de Víveres</title>
+<style>
+/* ═══ RESET & BASE ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#1c1917;min-height:100%;overflow-x:hidden}
+
+/* ═══ VARIABLES ═══ */
+:root{
+  --green:    #16a34a; --green-lt: #dcfce7; --green-dk: #15803d;
+  --teal:     #0d9488; --teal-lt:  #ccfbf1;
+  --gray:     #78716c; --gray-lt:  #f5f5f4; --gray-dk: #44403c;
+  --red:      #dc2626; --red-lt:   #fee2e2;
+  --white:    #ffffff; --border:   #e7e5e4;
+  --shadow:   0 2px 12px rgba(0,0,0,.10);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.14);
+  --radius:   14px; --radius-sm: 8px;
+  --hdr:      56px; --search: 56px; --cats: 50px;
+  --bar:      68px;
+}
+
+/* ═══ LAYOUT ═══ */
+#app{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Header ── */
+header{
+  position:sticky;top:0;z-index:100;
+  height:var(--hdr);background:var(--green);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.hdr-title{font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.cart-pill{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);
+  padding:6px 14px;border-radius:100px;color:#fff;
+  font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;
+  min-width:80px;justify-content:center;
+}
+.cart-pill:hover,.cart-pill:active{background:rgba(255,255,255,.3)}
+.cart-pill .badge{background:#fff;color:var(--green);border-radius:100px;padding:1px 7px;font-size:12px;font-weight:700}
+
+/* ── Search ── */
+.search-wrap{
+  position:sticky;top:var(--hdr);z-index:99;
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:10px 14px;display:flex;align-items:center;gap:10px;
+}
+.search-box{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:var(--gray-lt);border-radius:var(--radius);
+  padding:0 14px;border:1.5px solid transparent;transition:border-color .2s;
+}
+.search-box:focus-within{border-color:var(--green);background:#fff}
+.search-icon{color:var(--gray);font-size:18px;flex-shrink:0}
+#searchInput{
+  flex:1;border:none;background:transparent;padding:12px 0;
+  font-size:15px;color:var(--gray-dk);outline:none;min-width:0;
+}
+#searchInput::placeholder{color:#a8a29e}
+#clearSearch{
+  display:none;background:none;border:none;color:var(--gray);
+  font-size:20px;cursor:pointer;padding:4px;line-height:1;
+}
+#clearSearch.visible{display:block}
+
+/* ── Categories grid ── */
+.cats-section{
+  background:#fff;border-bottom:1px solid var(--border);
+}
+/* Barra de resumen (cuando hay categoría seleccionada) */
+.cats-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;gap:10px;
+}
+.cats-active-pill{
+  display:flex;align-items:center;gap:6px;
+  background:var(--green-lt);border:1.5px solid var(--green);
+  border-radius:100px;padding:6px 14px;
+  font-size:13px;font-weight:600;color:var(--green-dk);
+  flex:1;min-width:0;
+}
+.cats-active-pill .pa-emoji{font-size:16px}
+.cats-toggle{
+  display:flex;align-items:center;gap:5px;
+  background:var(--gray-lt);border:1.5px solid var(--border);
+  border-radius:100px;padding:6px 14px;
+  font-size:12px;font-weight:600;color:var(--gray-dk);
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:background .18s;
+}
+.cats-toggle:hover{background:#e7e5e4}
+.cats-toggle .arr{font-size:11px;transition:transform .25s}
+.cats-toggle.open .arr{transform:rotate(180deg)}
+
+/* Grid expandible */
+.cats-grid-wrap{
+  overflow:hidden;
+  transition:max-height .3s cubic-bezier(.4,0,.2,1),opacity .25s;
+  max-height:0;opacity:0;
+}
+.cats-grid-wrap.open{max-height:600px;opacity:1}
+.cats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;padding:10px 14px 14px;
+}
+.cat-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:9px 4px 8px;border-radius:var(--radius-sm);
+  cursor:pointer;border:1.5px solid transparent;
+  background:var(--gray-lt);transition:all .16s;user-select:none;
+}
+.cat-item:hover:not(.active){background:#e7e5e4}
+.cat-item:active{transform:scale(.94)}
+.cat-item.active{background:var(--green-lt);border-color:var(--green)}
+.cat-emoji{font-size:22px;line-height:1}
+.cat-label{
+  font-size:10px;font-weight:600;text-align:center;
+  color:var(--gray-dk);line-height:1.25;
+}
+.cat-item.active .cat-label{color:var(--green-dk)}
+
+@media(min-width:480px){
+  .cats-grid{grid-template-columns:repeat(5,1fr)}
+  .cat-emoji{font-size:24px}
+  .cat-label{font-size:11px}
+}
+@media(min-width:700px){
+  .cats-grid{grid-template-columns:repeat(8,1fr);gap:8px}
+  .cat-emoji{font-size:26px}
+}
+@media(min-width:1024px){
+  .cats-grid{grid-template-columns:repeat(9,1fr)}
+}
+
+/* ── Product grid ── */
+#productWrap{flex:1;padding:14px;padding-bottom:calc(var(--bar) + 16px)}
+.section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--gray);margin:8px 0 10px 2px}
+#productGrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  gap:10px;
+}
+
+/* Product card */
+.p-card{
+  background:var(--white);border-radius:var(--radius);
+  border:1.5px solid var(--border);padding:14px 12px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:all .18s;cursor:pointer;user-select:none;
+}
+.p-card:hover{border-color:var(--green);box-shadow:0 2px 10px rgba(22,163,74,.12)}
+.p-card.in-cart{background:var(--green-lt);border-color:var(--green)}
+.p-card.in-cart:hover{background:#bbf7d0}
+.p-emoji{font-size:30px;line-height:1;margin-bottom:2px}
+.p-name{font-size:13px;font-weight:600;text-align:center;color:var(--gray-dk);line-height:1.3}
+.p-unit{font-size:11px;color:var(--gray);margin-bottom:4px}
+
+/* Add / qty control */
+.add-btn{
+  width:100%;padding:8px;border-radius:var(--radius-sm);
+  background:var(--green);color:#fff;border:none;
+  font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;
+}
+.add-btn:hover{background:var(--green-dk)}
+.qty-ctrl{
+  display:flex;align-items:center;gap:0;width:100%;
+  border-radius:var(--radius-sm);overflow:hidden;border:1.5px solid var(--green);
+}
+.qty-btn{
+  background:var(--green);color:#fff;border:none;
+  width:34px;height:34px;font-size:20px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .15s;line-height:1;
+}
+.qty-btn:hover{background:var(--green-dk)}
+.qty-num{
+  flex:1;text-align:center;font-size:15px;font-weight:700;
+  color:var(--green);background:#fff;
+  border:none;padding:4px 0;min-width:0;
+}
+
+/* Custom badge on card */
+.custom-badge{
+  font-size:9px;background:var(--teal);color:#fff;
+  padding:1px 6px;border-radius:100px;font-weight:600;
+}
+
+/* ── No results ── */
+#noResults{
+  display:none;flex-direction:column;align-items:center;
+  gap:14px;padding:40px 20px;text-align:center;
+}
+#noResults.visible{display:flex}
+#noResults p{font-size:15px;color:var(--gray)}
+#noResults strong{color:var(--gray-dk)}
+.add-custom-main{
+  padding:12px 24px;border-radius:var(--radius);
+  background:var(--teal);color:#fff;border:none;
+  font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;
+}
+.add-custom-main:hover{background:var(--green-dk)}
+
+/* ── Floating add custom ── */
+.fab-custom{
+  position:fixed;bottom:calc(var(--bar) + 14px);right:16px;z-index:200;
+  width:48px;height:48px;border-radius:50%;
+  background:var(--teal);color:#fff;border:none;
+  font-size:22px;font-weight:700;cursor:pointer;
+  box-shadow:var(--shadow-lg);transition:transform .2s,background .2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.fab-custom:hover{transform:scale(1.08);background:#0f766e}
+
+/* ── Bottom cart bar ── */
+#cartBar{
+  position:fixed;bottom:0;left:0;right:0;z-index:150;
+  height:var(--bar);background:var(--green);
+  display:none;align-items:center;justify-content:space-between;
+  padding:0 16px;box-shadow:0 -2px 16px rgba(0,0,0,.15);cursor:pointer;
+}
+#cartBar.visible{display:flex}
+.cbar-left{display:flex;align-items:center;gap:10px;color:#fff}
+.cbar-count{font-size:22px;font-weight:700}
+.cbar-label{font-size:13px;opacity:.85}
+.cbar-right{
+  background:rgba(255,255,255,.25);border-radius:var(--radius-sm);
+  padding:8px 16px;color:#fff;font-size:14px;font-weight:600;
+  border:1px solid rgba(255,255,255,.4);
+}
+
+/* ═══ MODO COMPRA ═══ */
+.shop-header{padding:12px 16px 8px;border-bottom:1px solid var(--border)}
+.shop-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.shop-count{font-size:13px;font-weight:600;color:var(--gray-dk)}
+.shop-pct{font-size:13px;font-weight:700;color:var(--green)}
+.progress-bar{height:8px;background:var(--border);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:100px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+/* Separadores de sección en modo compra */
+.shop-section-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--gray);padding:10px 16px 4px;
+}
+
+/* Item en modo compra */
+.shop-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;user-select:none;
+}
+.shop-item:last-child{border-bottom:none}
+.shop-item:active{background:#f5f5f4}
+.shop-item.done{background:#f0fdf4;opacity:.75}
+
+/* Checkbox visual */
+.shop-check{
+  width:26px;height:26px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:all .2s;font-size:14px;
+}
+.shop-item.done .shop-check{
+  background:var(--green);border-color:var(--green);color:#fff;
+}
+.shop-emoji{font-size:24px;flex-shrink:0}
+.shop-info{flex:1;min-width:0}
+.shop-name{
+  font-size:15px;font-weight:600;color:var(--gray-dk);
+  transition:all .2s;
+}
+.shop-item.done .shop-name{
+  text-decoration:line-through;color:var(--gray);
+}
+.shop-qty-tag{
+  display:inline-block;margin-top:2px;
+  font-size:12px;color:var(--gray);font-weight:500;
+}
+
+/* Botón finalizar */
+.btn-finish{
+  flex:1;padding:12px;border-radius:var(--radius-sm);
+  background:var(--green);color:#fff;border:none;
+  font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;
+}
+.btn-finish:hover{background:var(--green-dk)}
+.btn-finish:disabled{background:#a7f3d0;cursor:not-allowed}
+
+/* Badge en botón de carrito del header */
+.cart-pill .done-badge{
+  background:rgba(255,255,255,.3);border-radius:100px;
+  padding:1px 6px;font-size:11px;font-weight:600;margin-left:2px;
+}
+
+/* Celebración al completar */
+.celebration{
+  display:flex;flex-direction:column;align-items:center;
+  gap:10px;padding:40px 20px;text-align:center;
+}
+.celebration .cel-icon{font-size:60px;animation:bounce .6s ease infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.celebration h3{font-size:20px;font-weight:700;color:var(--green-dk)}
+.celebration p{font-size:14px;color:var(--gray)}
+
+/* ═══ MÚLTIPLES LISTAS — tabs ═══ */
+/* ═══ LISTA — Página completa deslizable ═══ */
+#listPage{
+  position:fixed;inset:0;z-index:200;
+  background:var(--gray-lt);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  max-width:900px; /* misma restricción que el main */
+  left:0;right:0;margin:0 auto;
+}
+#listPage.open{transform:translateX(0)}
+
+/* Sombra al lado izquierdo cuando está abierta */
+#listPage.open::before{
+  content:'';position:fixed;left:-100vw;top:0;width:100vw;height:100vh;
+  background:rgba(0,0,0,.5);pointer-events:all;
+}
+
+/* Header de la página lista */
+.lp-header{
+  background:var(--green);padding:0 14px;
+  display:flex;align-items:center;gap:10px;min-height:54px;
+  flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.lp-back{
+  background:rgba(255,255,255,.18);border:none;border-radius:10px;
+  color:#fff;font-size:15px;font-weight:600;cursor:pointer;
+  padding:8px 14px;display:flex;align-items:center;gap:5px;
+  transition:background .2s;white-space:nowrap;
+}
+.lp-back:hover{background:rgba(255,255,255,.28)}
+.lp-title{
+  flex:1;min-width:0;
+}
+.lp-list-select{
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);
+  border-radius:8px;color:#fff;font-size:14px;font-weight:600;
+  padding:6px 10px;cursor:pointer;max-width:150px;width:100%;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='white'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  padding-right:26px;
+}
+.lp-list-select option{background:#16a34a;color:#fff}
+.lp-hdr-btns{display:flex;gap:6px}
+.lp-hdr-btn{
+  background:rgba(255,255,255,.18);border:none;border-radius:8px;
+  color:#fff;font-size:16px;cursor:pointer;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.lp-hdr-btn:hover{background:rgba(255,255,255,.3)}
+
+/* Tabs Lista / Historial */
+.lp-tabs{
+  display:flex;background:#fff;border-bottom:2px solid var(--border);
+  flex-shrink:0;
+}
+.lp-tab{
+  flex:1;text-align:center;padding:11px 8px;font-size:13px;font-weight:600;
+  color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;
+  margin-bottom:-2px;transition:all .15s;
+}
+.lp-tab.active{color:var(--green-dk);border-bottom-color:var(--green)}
+
+/* Lista de selección de listas (en header) */
+.lp-list-add{
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  border-radius:8px;color:#fff;font-size:16px;cursor:pointer;
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;transition:background .2s;
+}
+.lp-list-add:hover{background:rgba(255,255,255,.3)}
+
+/* ═══ ITEMS DE LISTA — estilo recibo compacto ═══ */
+#lpItems{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:#fff;
+}
+.lp-empty{
+  display:flex;flex-direction:column;align-items:center;
+  gap:12px;padding:48px 20px;text-align:center;
+}
+.lp-empty-icon{font-size:52px}
+.lp-empty p{font-size:15px;color:var(--gray)}
+.lp-empty-cta{
+  padding:12px 24px;border-radius:100px;background:var(--green);
+  color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;
+}
+
+/* Item de lista — filas compactas */
+.lp-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  background:#fff;transition:background .12s;
+}
+.lp-item:active{background:var(--gray-lt)}
+.lp-item.done{background:#f0fdf4}
+.lp-item-emoji{font-size:22px;flex-shrink:0;width:30px;text-align:center}
+.lp-item-body{flex:1;min-width:0}
+.lp-item-name{
+  font-size:14px;font-weight:600;color:var(--gray-dk);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:all .2s;
+}
+.lp-item.done .lp-item-name{text-decoration:line-through;color:var(--gray)}
+.lp-item-meta{
+  display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;
+}
+.lp-item-unit{font-size:12px;color:var(--gray)}
+.lp-price-chip{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:12px;font-weight:600;color:var(--green-dk);
+  background:var(--green-lt);border-radius:100px;
+  padding:1px 8px;cursor:pointer;border:1px solid rgba(22,163,74,.2);
+  transition:background .15s;
+}
+.lp-price-chip:hover{background:#bbf7d0}
+.lp-price-chip.empty{color:var(--gray);background:var(--gray-lt);border-color:var(--border)}
+.lp-fetch-mini{
+  font-size:12px;color:var(--gray);cursor:pointer;background:none;border:none;
+  padding:1px 4px;border-radius:6px;transition:color .15s;
+}
+.lp-fetch-mini:hover{color:var(--teal)}
+.lp-fetch-mini.loading{animation:spin 1s linear infinite;display:inline-block}
+.lp-item-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* Qty control compacto */
+.lp-qty{
+  display:flex;align-items:center;
+  border:1.5px solid var(--border);border-radius:8px;overflow:hidden;
+}
+.lp-qty-btn{
+  background:var(--gray-lt);border:none;
+  width:28px;height:28px;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s;font-weight:700;line-height:1;
+}
+.lp-qty-btn:hover{background:#e7e5e4}
+.lp-qty-num{
+  min-width:24px;text-align:center;font-size:13px;
+  font-weight:700;color:var(--gray-dk);padding:0 2px;
+}
+.lp-del{
+  background:none;border:none;color:#d1cac6;font-size:18px;
+  cursor:pointer;padding:4px;line-height:1;flex-shrink:0;
+}
+.lp-del:hover{color:var(--red)}
+
+/* Check circle para modo compra */
+.lp-check{
+  width:26px;height:26px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;font-size:13px;cursor:pointer;
+}
+.lp-item.done .lp-check{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Sección "comprados" en modo compra */
+.lp-section-hdr{
+  padding:8px 14px 4px;font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--gray);background:var(--gray-lt);
+  border-bottom:1px solid var(--border);
+}
+
+/* ═══ TOTAL Y PRESUPUESTO ═══ */
+.lp-total-bar{
+  background:#fff;border-top:2px solid var(--border);padding:10px 14px;flex-shrink:0;
+}
+.lp-total-row{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;
+}
+.lp-total-label{font-size:12px;color:var(--gray);font-weight:500}
+.lp-total-amount{font-size:20px;font-weight:700;color:var(--green-dk)}
+.lp-budget-row{display:flex;align-items:center;gap:8px}
+.lp-budget-label{font-size:12px;color:var(--gray);white-space:nowrap}
+.lp-budget-wrap{
+  display:flex;align-items:center;gap:2px;border:1.5px solid var(--border);
+  border-radius:8px;padding:4px 8px;background:var(--gray-lt);flex:1;max-width:140px;
+}
+.lp-budget-wrap:focus-within{border-color:var(--green);background:#fff}
+.lp-budget-input{border:none;outline:none;background:transparent;font-size:13px;font-weight:600;color:var(--gray-dk);width:100%}
+.lp-budget-bar{height:5px;background:var(--border);border-radius:100px;overflow:hidden;margin-top:6px}
+.lp-budget-fill{height:100%;border-radius:100px;background:var(--green);transition:width .4s,background .3s}
+.lp-budget-fill.over{background:var(--red)}
+.lp-budget-over{font-size:11px;color:var(--red);font-weight:600;margin-top:3px}
+
+/* ═══ HISTORIAL ═══ */
+.hist-item{padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
+.hist-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hist-name{font-size:14px;font-weight:600;color:var(--gray-dk)}
+.hist-total{font-size:14px;font-weight:700;color:var(--green-dk);white-space:nowrap}
+.hist-meta{font-size:12px;color:var(--gray);margin-top:3px}
+.hist-restore{
+  display:block;margin-top:10px;width:100%;
+  padding:9px;border-radius:var(--radius-sm);
+  background:var(--green-lt);color:var(--green-dk);border:1.5px solid var(--green);
+  font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:background .15s;
+}
+.hist-restore:hover{background:#bbf7d0}
+
+/* ═══ FOOTER DE ACCIÓN ═══ */
+.lp-footer{
+  background:#fff;border-top:1px solid var(--border);
+  padding:10px 14px;display:flex;gap:8px;flex-shrink:0;
+}
+.lp-btn-primary{
+  flex:1;padding:13px;border-radius:var(--radius-sm);
+  background:var(--green);color:#fff;border:none;
+  font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;
+}
+.lp-btn-primary:hover{background:var(--green-dk)}
+.lp-btn-primary:disabled{background:#a7f3d0;cursor:not-allowed}
+.lp-btn-sec{
+  padding:13px 14px;border-radius:var(--radius-sm);
+  background:var(--gray-lt);color:var(--gray-dk);border:1px solid var(--border);
+  font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;
+}
+.lp-btn-sec:hover{background:#e7e5e4}
+.lp-btn-danger{
+  padding:13px 14px;border-radius:var(--radius-sm);
+  background:var(--red-lt);color:var(--red);border:none;
+  font-size:14px;cursor:pointer;transition:background .2s;
+}
+.lp-btn-danger:hover{background:#fecaca}
+
+/* ═══ PROGRESS BAR MODO COMPRA ═══ */
+.lp-shop-progress{padding:10px 14px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0}
+.lp-prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.lp-prog-count{font-size:13px;font-weight:600;color:var(--gray-dk)}
+.lp-prog-pct{font-size:13px;font-weight:700;color:var(--green)}
+.lp-prog-bar{height:8px;background:var(--border);border-radius:100px;overflow:hidden}
+.lp-prog-fill{height:100%;background:var(--green);border-radius:100px;transition:width .4s}
+
+/* ═══ TOAST ═══ */
+.scraper-toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%);
+  background:#1c1917;color:#fff;padding:9px 18px;border-radius:100px;
+  font-size:13px;font-weight:500;white-space:nowrap;z-index:600;
+  opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;
+  text-overflow:ellipsis;overflow:hidden;
+}
+.scraper-toast.show{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══ PRECIO — Input inline modal ═══ */
+#priceModal{
+  position:fixed;inset:0;z-index:700;display:none;
+  align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.45);
+}
+#priceModal.open{display:flex}
+.pm-box{
+  background:#fff;border-radius:20px 20px 0 0;
+  width:100%;max-width:900px;padding:20px 20px 36px;
+}
+.pm-title{font-size:16px;font-weight:700;color:var(--gray-dk);margin-bottom:14px}
+.pm-row{display:flex;align-items:center;gap:8px}
+.pm-input{
+  flex:1;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:18px;font-weight:600;color:var(--gray-dk);outline:none;
+}
+.pm-input:focus{border-color:var(--green)}
+.pm-save{
+  padding:12px 20px;border-radius:var(--radius-sm);background:var(--green);
+  color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;
+}
+.pm-skip{
+  width:100%;margin-top:10px;padding:10px;border:none;background:none;
+  color:var(--gray);font-size:14px;cursor:pointer;
+}
+
+
+/* ═══ PRECIOS EN LISTA ═══ */
+.c-price-wrap{
+  display:flex;align-items:center;gap:2px;
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:3px 6px;background:var(--gray-lt);min-width:82px;
+  transition:border-color .2s;
+}
+.c-price-wrap:focus-within{border-color:var(--green);background:#fff}
+.c-currency{font-size:11px;color:var(--gray);font-weight:600}
+.c-price-input{
+  border:none;outline:none;background:transparent;
+  width:60px;font-size:13px;font-weight:600;color:var(--gray-dk);
+  text-align:right;
+}
+.c-price-input::placeholder{color:#d6d3d1}
+.c-fetch-btn{
+  background:none;border:none;cursor:pointer;padding:0;
+  font-size:14px;line-height:1;color:var(--gray);
+  transition:transform .2s,color .2s;
+  display:flex;align-items:center;
+}
+.c-fetch-btn:hover{color:var(--green);transform:scale(1.2)}
+.c-fetch-btn.loading{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══ TOTAL Y PRESUPUESTO ═══ */
+.cart-total-bar{
+  padding:12px 16px 8px;border-top:1px solid var(--border);
+  background:var(--gray-lt);
+}
+.total-row{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:6px;
+}
+.total-label{font-size:12px;color:var(--gray);font-weight:500}
+.total-amount{font-size:18px;font-weight:700;color:var(--green-dk)}
+.budget-row{
+  display:flex;align-items:center;gap:8px;margin-bottom:6px;
+}
+.budget-label{font-size:12px;color:var(--gray);white-space:nowrap}
+.budget-input-wrap{
+  display:flex;align-items:center;gap:2px;
+  border:1.5px solid var(--border);border-radius:6px;
+  padding:3px 7px;background:#fff;flex:1;max-width:130px;
+}
+.budget-input-wrap:focus-within{border-color:var(--green)}
+.budget-input{
+  border:none;outline:none;background:transparent;
+  font-size:13px;font-weight:600;color:var(--gray-dk);width:100%;
+}
+.budget-progress{height:6px;background:var(--border);border-radius:100px;overflow:hidden;margin-top:2px}
+.budget-fill{
+  height:100%;border-radius:100px;
+  background:var(--green);transition:width .4s,background .3s;
+}
+.budget-fill.over{background:var(--red)}
+.budget-over-msg{font-size:11px;color:var(--red);font-weight:600;margin-top:3px}
+
+/* ═══ HISTORIAL ═══ */
+.hist-item{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;
+}
+.hist-item:hover{background:var(--gray-lt)}
+.hist-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hist-name{font-size:14px;font-weight:600;color:var(--gray-dk)}
+.hist-total{font-size:14px;font-weight:700;color:var(--green-dk);white-space:nowrap}
+.hist-meta{font-size:12px;color:var(--gray);margin-top:3px}
+.hist-restore{
+  display:block;width:calc(100% - 32px);margin:8px 16px;
+  padding:9px;border-radius:var(--radius-sm);
+  background:var(--green-lt);color:var(--green-dk);border:1.5px solid var(--green);
+  font-size:13px;font-weight:600;cursor:pointer;text-align:center;
+  transition:background .15s;
+}
+.hist-restore:hover{background:#bbf7d0}
+
+/* ═══ SCRAPER STATUS ═══ */
+.scraper-toast{
+  position:fixed;bottom:calc(var(--bar) + 80px);left:50%;transform:translateX(-50%);
+  background:#1c1917;color:#fff;padding:8px 16px;border-radius:100px;
+  font-size:13px;font-weight:500;white-space:nowrap;z-index:500;
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.scraper-toast.show{opacity:1}
+
+/* ═══ TABS DEL SHEET ═══ */
+.sheet-tabs{
+  display:flex;border-bottom:1px solid var(--border);
+  padding:0 16px;
+}
+.stab{
+  padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;
+  border-bottom:2px solid transparent;color:var(--gray);transition:all .15s;
+}
+.stab.active{color:var(--green-dk);border-bottom-color:var(--green)}
+
+  position:fixed;inset:0;background:rgba(0,0,0,0);z-index:299;
+  pointer-events:none;transition:background .3s;
+}
+#overlay.active{background:rgba(0,0,0,.45);pointer-events:all}
+
+/* Cart sheet */
+#cartSheet{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:#fff;border-radius:24px 24px 0 0;
+  max-height:88vh;display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:var(--shadow-lg);
+}
+#cartSheet.open{transform:translateY(0)}
+.sheet-drag{width:40px;height:4px;border-radius:2px;background:#e7e5e4;margin:12px auto 0}
+.sheet-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px 10px;border-bottom:1px solid var(--border);
+}
+.sheet-title{font-size:17px;font-weight:700;color:var(--gray-dk)}
+.sheet-close{background:var(--gray-lt);border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#cartItems{flex:1;overflow-y:auto;padding:8px 14px;-webkit-overflow-scrolling:touch}
+.empty-cart{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty-cart .ec-icon{font-size:48px;margin-bottom:10px}
+.empty-cart p{font-size:14px}
+
+/* Cart item row */
+.c-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 4px;border-bottom:1px solid var(--border);
+}
+.c-item:last-child{border-bottom:none}
+.c-emoji{font-size:22px;flex-shrink:0}
+.c-info{flex:1;min-width:0}
+.c-name{font-size:14px;font-weight:600;color:var(--gray-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-unit{font-size:12px;color:var(--gray)}
+.c-qty{display:flex;align-items:center;gap:0;border-radius:var(--radius-sm);overflow:hidden;border:1.5px solid var(--border)}
+.cq-btn{background:var(--gray-lt);border:none;width:30px;height:30px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cq-btn:hover{background:#e7e5e4}
+.cq-num{width:32px;text-align:center;font-size:14px;font-weight:700;color:var(--gray-dk)}
+.c-del{background:none;border:none;color:#d1cac6;font-size:20px;cursor:pointer;padding:4px;line-height:1;flex-shrink:0}
+.c-del:hover{color:var(--red)}
+
+/* Cart footer */
+.cart-footer{
+  padding:12px 16px;border-top:1px solid var(--border);
+  display:flex;gap:10px;
+}
+.btn-share{
+  flex:1;padding:12px;border-radius:var(--radius-sm);
+  background:var(--teal);color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;
+}
+.btn-share:hover{background:#0f766e}
+.btn-clear{
+  padding:12px 16px;border-radius:var(--radius-sm);
+  background:var(--red-lt);color:var(--red);border:none;font-size:14px;font-weight:600;cursor:pointer;
+}
+.btn-clear:hover{background:#fecaca}
+
+/* Modal */
+#modal{
+  position:fixed;inset:0;z-index:400;display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+#modal.open{display:flex}
+.modal-box{
+  background:#fff;border-radius:var(--radius);width:100%;max-width:380px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.modal-header{
+  background:var(--teal);color:#fff;padding:16px 18px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-header h3{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer}
+.modal-body{padding:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--gray-dk);margin-bottom:5px}
+.field input,.field select{
+  width:100%;padding:11px 12px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--border);font-size:15px;
+  background:#fff;color:var(--gray-dk);outline:none;
+  transition:border-color .2s;
+}
+.field input:focus,.field select:focus{border-color:var(--teal)}
+.btn-add-custom{
+  width:100%;padding:13px;border-radius:var(--radius-sm);
+  background:var(--teal);color:#fff;border:none;
+  font-size:15px;font-weight:700;cursor:pointer;transition:background .2s;
+}
+.btn-add-custom:hover{background:#0f766e}
+
+/* ═══ RESPONSIVE ═══ */
+@media(min-width:480px){
+  #productGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .p-emoji{font-size:34px}
+}
+@media(min-width:768px){
+  #productGrid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+  .p-emoji{font-size:38px}
+  .p-name{font-size:14px}
+  .modal-box{max-width:420px}
+}
+@media(min-width:1024px){
+  body{max-width:900px;margin:0 auto;box-shadow:var(--shadow-lg)}
+  header,#cartBar{max-width:900px;margin-left:auto;margin-right:auto;left:0;right:0}
+  #productGrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+}
+
+/* ── Animations ── */
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.p-card{animation:pop .2s ease}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ── Header ── -->
+<header>
+  <div class="hdr-title">🛒 Lista de Víveres</div>
+  <button class="cart-pill" onclick="openListPage()">
+    🛍 <span class="badge" id="hdrCount">0</span>
+  </button>
+</header>
+
+<!-- ── Search ── -->
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="searchInput" placeholder="Buscar producto..." autocomplete="off" oninput="onSearch(this.value)">
+    <button id="clearSearch" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<!-- ── Categories grid ── -->
+<div class="cats-section" id="catsSection">
+  <!-- Barra de resumen (visible cuando hay categoría activa) -->
+  <div class="cats-bar" id="catsBar" style="display:none;">
+    <div class="cats-active-pill" id="catsActivePill">
+      <span class="pa-emoji" id="catsActiveEmoji"></span>
+      <span id="catsActiveLabel"></span>
+    </div>
+    <div class="cats-toggle" id="catsToggleBtn" onclick="toggleCats()">
+      <span>Categorías</span><span class="arr" id="catsArr">▼</span>
+    </div>
+  </div>
+  <!-- Grid expandible (abierto por defecto) -->
+  <div class="cats-grid-wrap open" id="catsGridWrap">
+    <div class="cats-grid" id="catsGrid"></div>
+  </div>
+</div>
+
+<!-- ── Products ── -->
+<div id="productWrap">
+  <div class="section-title" id="sectionTitle">Todos los productos</div>
+  <div id="productGrid"></div>
+  <div id="noResults">
+    <div style="font-size:48px">🤔</div>
+    <p>No encontramos <strong id="searchTerm"></strong></p>
+    <button class="add-custom-main" onclick="openModal()">+ Agregar como personalizado</button>
+  </div>
+</div>
+
+<!-- ── FAB agregar personalizado ── -->
+<button class="fab-custom" onclick="openModal()" title="Agregar producto personalizado">＋</button>
+
+<!-- ── Cart bottom bar ── -->
+<div id="cartBar" onclick="openListPage()">
+  <div class="cbar-left">
+    <span class="cbar-count" id="barCount">0</span>
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#fff">artículos en lista</div>
+      <div class="cbar-label" id="barItems">—</div>
+    </div>
+  </div>
+  <div class="cbar-right">Ver lista →</div>
+</div>
+
+</div><!-- #app -->
+
+<!-- ── Overlay ── -->
+<div id="overlay" onclick="closeAll()"></div>
+
+<!-- ════════════════════════════════════
+     PÁGINA DE LISTA — desliza desde la derecha
+════════════════════════════════════ -->
+<div id="listPage">
+
+  <!-- Header -->
+  <div class="lp-header">
+    <button class="lp-back" onclick="closeListPage()">← Volver</button>
+    <div class="lp-title">
+      <select class="lp-list-select" id="lpListSelect" onchange="switchListFromSelect(this.value)"></select>
+    </div>
+    <div class="lp-hdr-btns">
+      <button class="lp-hdr-btn" onclick="addList()" title="Nueva lista">＋</button>
+      <button class="lp-hdr-btn" onclick="shareList()" title="Compartir">📤</button>
+    </div>
+  </div>
+
+  <!-- Tabs Lista / Historial -->
+  <div class="lp-tabs">
+    <div class="lp-tab active" id="tabList" onclick="switchLpTab('list',this)">📋 Lista</div>
+    <div class="lp-tab" id="tabHistory" onclick="switchLpTab('history',this)">🕐 Historial</div>
+  </div>
+
+  <!-- Barra de progreso (modo compra) -->
+  <div class="lp-shop-progress" id="lpShopProgress" style="display:none">
+    <div class="lp-prog-meta">
+      <span class="lp-prog-count" id="lpProgCount">0 de 0 comprados</span>
+      <span class="lp-prog-pct" id="lpProgPct">0%</span>
+    </div>
+    <div class="lp-prog-bar"><div class="lp-prog-fill" id="lpProgFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Contenido scrollable -->
+  <div id="lpItems"></div>
+
+  <!-- Total + presupuesto (solo modo lista normal) -->
+  <div class="lp-total-bar" id="lpTotalBar" style="display:none">
+    <div class="lp-total-row">
+      <span class="lp-total-label">Total estimado</span>
+      <span class="lp-total-amount" id="lpTotalAmount">—</span>
+    </div>
+    <div class="lp-budget-row">
+      <span class="lp-budget-label">Presupuesto:</span>
+      <div class="lp-budget-wrap">
+        <span style="font-size:11px;color:var(--gray);font-weight:600">₡</span>
+        <input type="number" class="lp-budget-input" id="lpBudgetInput" placeholder="0" oninput="onBudgetChange()">
+      </div>
+      <button class="lp-hdr-btn" style="background:var(--teal);color:#fff;font-size:12px;width:auto;padding:0 10px;" onclick="fetchAllPrices()" title="Buscar todos los precios en Walmart CR">🔍 Precios</button>
+    </div>
+    <div class="lp-budget-bar"><div class="lp-budget-fill" id="lpBudgetFill" style="width:0%"></div></div>
+    <div class="lp-budget-over" id="lpBudgetOver" style="display:none">⚠ Superaste el presupuesto</div>
+  </div>
+
+  <!-- Footer — modo lista -->
+  <div class="lp-footer" id="lpFooterList">
+    <button class="lp-btn-primary" id="lpBtnShop" onclick="startShopping()">🛒 Ir de compras</button>
+    <button class="lp-btn-danger" onclick="clearCart()">🗑</button>
+  </div>
+
+  <!-- Footer — modo compra -->
+  <div class="lp-footer" id="lpFooterShop" style="display:none">
+    <button class="lp-btn-sec" onclick="exitShopping()">← Editar lista</button>
+    <button class="lp-btn-primary" id="lpBtnFinish" onclick="finishShopping()" style="display:none">🎉 Finalizar</button>
+    <button class="lp-btn-sec" onclick="uncheckAll()" title="Desmarcar todo">↺</button>
+  </div>
+
+</div>
+
+<!-- Modal para editar precio -->
+<div id="priceModal">
+  <div class="pm-box">
+    <div class="pm-title" id="pmTitle">Precio por unidad</div>
+    <div class="pm-row">
+      <span style="font-size:18px;font-weight:600;color:var(--gray)">₡</span>
+      <input type="number" class="pm-input" id="pmInput" placeholder="0">
+      <button class="pm-save" onclick="savePriceModal()">Guardar</button>
+    </div>
+    <button class="pm-skip" onclick="closePriceModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Toast notificaciones -->
+<div class="scraper-toast" id="scraperToast"></div>
+
+
+<!-- ── Add Custom Modal ── -->
+<div id="modal">
+  <div id="overlay2" style="position:fixed;inset:0;z-index:-1" onclick="closeModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>✏️ Agregar producto</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input type="text" id="customName" placeholder="Ej: Salsa teriyaki" maxlength="40">
+      </div>
+      <div class="field">
+        <label>Unidad</label>
+        <select id="customUnit">
+          <option value="ud">Unidad (ud)</option>
+          <option value="kg">Kilogramo (kg)</option>
+          <option value="lt">Litro (lt)</option>
+          <option value="paq">Paquete (paq)</option>
+          <option value="caja">Caja</option>
+          <option value="atado">Atado</option>
+          <option value="docena">Docena</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="customCat">
+          <option value="otros">Otros</option>
+          <option value="granos">Granos y Legumbres</option>
+          <option value="lacteos">Lácteos y Huevos</option>
+          <option value="carnes">Carnes y Pescados</option>
+          <option value="frutas">Frutas</option>
+          <option value="verduras">Verduras</option>
+          <option value="panaderia">Panadería</option>
+          <option value="abarrotes">Abarrotes</option>
+          <option value="bebidas">Bebidas</option>
+          <option value="limpieza">Limpieza del Hogar</option>
+          <option value="higiene">Higiene Personal</option>
+          <option value="snacks">Snacks y Dulces</option>
+          <option value="congelados">Congelados</option>
+          <option value="mascotas">Mascotas</option>
+          <option value="bebes">Bebés</option>
+        </select>
+      </div>
+      <button class="btn-add-custom" onclick="addCustomProduct()">Agregar a la lista</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   CATEGORÍAS
+══════════════════════════════════════ */
+const CATS = [
+  {id:'todos',    label:'Todos',          emoji:'🛒'},
+  {id:'granos',   label:'Granos',         emoji:'🌾'},
+  {id:'lacteos',  label:'Lácteos',        emoji:'🥛'},
+  {id:'carnes',   label:'Carnes',         emoji:'🥩'},
+  {id:'frutas',   label:'Frutas',         emoji:'🍎'},
+  {id:'verduras', label:'Verduras',       emoji:'🥦'},
+  {id:'panaderia',label:'Panadería',      emoji:'🍞'},
+  {id:'abarrotes',label:'Abarrotes',      emoji:'🧂'},
+  {id:'bebidas',  label:'Bebidas',        emoji:'🧃'},
+  {id:'limpieza', label:'Limpieza',       emoji:'🧹'},
+  {id:'higiene',  label:'Higiene',        emoji:'🧴'},
+  {id:'snacks',   label:'Snacks',         emoji:'🍫'},
+  {id:'congelados',label:'Congelados',    emoji:'❄️'},
+  {id:'mascotas', label:'Mascotas',       emoji:'🐾'},
+  {id:'bebes',    label:'Bebés',          emoji:'👶'},
+  {id:'otros',    label:'Otros',          emoji:'📦'},
+];
+
+/* ══════════════════════════════════════
+   PRODUCTOS (genéricos, sin marcas)
+══════════════════════════════════════ */
+const PRODUCTS_BASE = [
+  // GRANOS
+  {id:1,  name:'Arroz',              cat:'granos',   unit:'kg',    emoji:'🌾'},
+  {id:2,  name:'Frijoles negros',    cat:'granos',   unit:'kg',    emoji:'🫘'},
+  {id:3,  name:'Frijoles rojos',     cat:'granos',   unit:'kg',    emoji:'🫘'},
+  {id:4,  name:'Lentejas',           cat:'granos',   unit:'kg',    emoji:'🫘'},
+  {id:5,  name:'Garbanzos',          cat:'granos',   unit:'kg',    emoji:'🫘'},
+  {id:6,  name:'Avena',              cat:'granos',   unit:'kg',    emoji:'🌾'},
+  {id:7,  name:'Maíz',               cat:'granos',   unit:'kg',    emoji:'🌽'},
+  {id:8,  name:'Quinoa',             cat:'granos',   unit:'kg',    emoji:'🌾'},
+  {id:9,  name:'Pasta',              cat:'granos',   unit:'paq',   emoji:'🍝'},
+  {id:10, name:'Fideos',             cat:'granos',   unit:'paq',   emoji:'🍝'},
+  {id:11, name:'Harina',             cat:'granos',   unit:'kg',    emoji:'🌾'},
+  {id:12, name:'Maizena',            cat:'granos',   unit:'paq',   emoji:'🌾'},
+
+  // LÁCTEOS
+  {id:20, name:'Leche',              cat:'lacteos',  unit:'lt',    emoji:'🥛'},
+  {id:21, name:'Huevos',             cat:'lacteos',  unit:'ud',    emoji:'🥚'},
+  {id:22, name:'Queso',              cat:'lacteos',  unit:'kg',    emoji:'🧀'},
+  {id:23, name:'Queso crema',        cat:'lacteos',  unit:'ud',    emoji:'🧀'},
+  {id:24, name:'Natilla',            cat:'lacteos',  unit:'ud',    emoji:'🥛'},
+  {id:25, name:'Mantequilla',        cat:'lacteos',  unit:'ud',    emoji:'🧈'},
+  {id:26, name:'Yogur',              cat:'lacteos',  unit:'ud',    emoji:'🫙'},
+  {id:27, name:'Crema',              cat:'lacteos',  unit:'ud',    emoji:'🥛'},
+  {id:28, name:'Leche condensada',   cat:'lacteos',  unit:'ud',    emoji:'🥛'},
+
+  // CARNES
+  {id:40, name:'Pollo entero',       cat:'carnes',   unit:'kg',    emoji:'🍗'},
+  {id:41, name:'Pechuga de pollo',   cat:'carnes',   unit:'kg',    emoji:'🍗'},
+  {id:42, name:'Muslo de pollo',     cat:'carnes',   unit:'kg',    emoji:'🍗'},
+  {id:43, name:'Ala de pollo',       cat:'carnes',   unit:'kg',    emoji:'🍗'},
+  {id:44, name:'Carne molida',       cat:'carnes',   unit:'kg',    emoji:'🥩'},
+  {id:45, name:'Bistec',             cat:'carnes',   unit:'kg',    emoji:'🥩'},
+  {id:46, name:'Chuleta de cerdo',   cat:'carnes',   unit:'kg',    emoji:'🥩'},
+  {id:47, name:'Costillas',          cat:'carnes',   unit:'kg',    emoji:'🥩'},
+  {id:48, name:'Lomo de cerdo',      cat:'carnes',   unit:'kg',    emoji:'🥩'},
+  {id:49, name:'Pescado',            cat:'carnes',   unit:'kg',    emoji:'🐟'},
+  {id:50, name:'Atún en lata',       cat:'carnes',   unit:'ud',    emoji:'🐟'},
+  {id:51, name:'Sardinas',           cat:'carnes',   unit:'ud',    emoji:'🐟'},
+  {id:52, name:'Chorizo',            cat:'carnes',   unit:'ud',    emoji:'🌭'},
+  {id:53, name:'Jamón',              cat:'carnes',   unit:'kg',    emoji:'🥩'},
+  {id:54, name:'Salchichas',         cat:'carnes',   unit:'paq',   emoji:'🌭'},
+  {id:55, name:'Tocino',             cat:'carnes',   unit:'paq',   emoji:'🥩'},
+  {id:56, name:'Camarones',          cat:'carnes',   unit:'kg',    emoji:'🦐'},
+  {id:57, name:'Pulpo',              cat:'carnes',   unit:'kg',    emoji:'🐙'},
+
+  // FRUTAS
+  {id:70, name:'Banano',             cat:'frutas',   unit:'kg',    emoji:'🍌'},
+  {id:71, name:'Manzana',            cat:'frutas',   unit:'kg',    emoji:'🍎'},
+  {id:72, name:'Naranja',            cat:'frutas',   unit:'kg',    emoji:'🍊'},
+  {id:73, name:'Limón',              cat:'frutas',   unit:'kg',    emoji:'🍋'},
+  {id:74, name:'Mandarina',          cat:'frutas',   unit:'kg',    emoji:'🍊'},
+  {id:75, name:'Piña',               cat:'frutas',   unit:'ud',    emoji:'🍍'},
+  {id:76, name:'Sandía',             cat:'frutas',   unit:'ud',    emoji:'🍉'},
+  {id:77, name:'Melón',              cat:'frutas',   unit:'ud',    emoji:'🍈'},
+  {id:78, name:'Mango',              cat:'frutas',   unit:'ud',    emoji:'🥭'},
+  {id:79, name:'Papaya',             cat:'frutas',   unit:'ud',    emoji:'🪴'},
+  {id:80, name:'Fresa',              cat:'frutas',   unit:'kg',    emoji:'🍓'},
+  {id:81, name:'Uvas',               cat:'frutas',   unit:'kg',    emoji:'🍇'},
+  {id:82, name:'Pera',               cat:'frutas',   unit:'kg',    emoji:'🍐'},
+  {id:83, name:'Aguacate',           cat:'frutas',   unit:'ud',    emoji:'🥑'},
+  {id:84, name:'Durazno',            cat:'frutas',   unit:'kg',    emoji:'🍑'},
+  {id:85, name:'Guanábana',          cat:'frutas',   unit:'ud',    emoji:'🍈'},
+  {id:86, name:'Guayaba',            cat:'frutas',   unit:'kg',    emoji:'🟢'},
+  {id:87, name:'Carambola',          cat:'frutas',   unit:'ud',    emoji:'⭐'},
+  {id:88, name:'Cas',                cat:'frutas',   unit:'kg',    emoji:'🟡'},
+  {id:89, name:'Maracuyá',           cat:'frutas',   unit:'ud',    emoji:'🟡'},
+
+  // VERDURAS
+  {id:100,name:'Tomate',             cat:'verduras', unit:'kg',    emoji:'🍅'},
+  {id:101,name:'Cebolla',            cat:'verduras', unit:'kg',    emoji:'🧅'},
+  {id:102,name:'Papa',               cat:'verduras', unit:'kg',    emoji:'🥔'},
+  {id:103,name:'Zanahoria',          cat:'verduras', unit:'kg',    emoji:'🥕'},
+  {id:104,name:'Chayote',            cat:'verduras', unit:'ud',    emoji:'🫑'},
+  {id:105,name:'Ayote',              cat:'verduras', unit:'ud',    emoji:'🎃'},
+  {id:106,name:'Repollo',            cat:'verduras', unit:'ud',    emoji:'🥬'},
+  {id:107,name:'Lechuga',            cat:'verduras', unit:'ud',    emoji:'🥬'},
+  {id:108,name:'Brócoli',            cat:'verduras', unit:'ud',    emoji:'🥦'},
+  {id:109,name:'Culantro',           cat:'verduras', unit:'atado', emoji:'🌿'},
+  {id:110,name:'Chile dulce',        cat:'verduras', unit:'ud',    emoji:'🫑'},
+  {id:111,name:'Pepino',             cat:'verduras', unit:'ud',    emoji:'🥒'},
+  {id:112,name:'Remolacha',          cat:'verduras', unit:'kg',    emoji:'🟣'},
+  {id:113,name:'Vainicas',           cat:'verduras', unit:'kg',    emoji:'🟢'},
+  {id:114,name:'Plátano maduro',     cat:'verduras', unit:'kg',    emoji:'🍌'},
+  {id:115,name:'Plátano verde',      cat:'verduras', unit:'kg',    emoji:'🍌'},
+  {id:116,name:'Yuca',               cat:'verduras', unit:'kg',    emoji:'🌱'},
+  {id:117,name:'Camote',             cat:'verduras', unit:'kg',    emoji:'🍠'},
+  {id:118,name:'Apio',               cat:'verduras', unit:'atado', emoji:'🌿'},
+  {id:119,name:'Elote',              cat:'verduras', unit:'ud',    emoji:'🌽'},
+  {id:120,name:'Espinaca',           cat:'verduras', unit:'atado', emoji:'🥬'},
+  {id:121,name:'Cebollín',           cat:'verduras', unit:'atado', emoji:'🌿'},
+  {id:122,name:'Ajo',                cat:'verduras', unit:'ud',    emoji:'🧄'},
+  {id:123,name:'Palmito',            cat:'verduras', unit:'ud',    emoji:'🌿'},
+  {id:124,name:'Jengibre',           cat:'verduras', unit:'ud',    emoji:'🌿'},
+  {id:125,name:'Tiquisque',          cat:'verduras', unit:'kg',    emoji:'🌱'},
+  {id:126,name:'Ñampí',              cat:'verduras', unit:'kg',    emoji:'🌱'},
+
+  // PANADERÍA
+  {id:140,name:'Pan blanco',         cat:'panaderia',unit:'paq',   emoji:'🍞'},
+  {id:141,name:'Pan integral',       cat:'panaderia',unit:'paq',   emoji:'🍞'},
+  {id:142,name:'Pan de hamburguesa', cat:'panaderia',unit:'paq',   emoji:'🍔'},
+  {id:143,name:'Pan de hot dog',     cat:'panaderia',unit:'paq',   emoji:'🌭'},
+  {id:144,name:'Tortillas',          cat:'panaderia',unit:'paq',   emoji:'🫓'},
+  {id:145,name:'Pan dulce',          cat:'panaderia',unit:'ud',    emoji:'🥐'},
+  {id:146,name:'Galletas',           cat:'panaderia',unit:'paq',   emoji:'🍪'},
+  {id:147,name:'Tamal',              cat:'panaderia',unit:'ud',    emoji:'🫔'},
+  {id:148,name:'Rosca',              cat:'panaderia',unit:'ud',    emoji:'🍩'},
+
+  // ABARROTES
+  {id:160,name:'Aceite vegetal',     cat:'abarrotes',unit:'lt',    emoji:'🫙'},
+  {id:161,name:'Aceite de oliva',    cat:'abarrotes',unit:'lt',    emoji:'🫙'},
+  {id:162,name:'Azúcar',             cat:'abarrotes',unit:'kg',    emoji:'🍬'},
+  {id:163,name:'Sal',                cat:'abarrotes',unit:'kg',    emoji:'🧂'},
+  {id:164,name:'Café',               cat:'abarrotes',unit:'paq',   emoji:'☕'},
+  {id:165,name:'Té',                 cat:'abarrotes',unit:'caja',  emoji:'🍵'},
+  {id:166,name:'Chocolate en polvo', cat:'abarrotes',unit:'paq',   emoji:'🍫'},
+  {id:167,name:'Vinagre',            cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:168,name:'Salsa de tomate',    cat:'abarrotes',unit:'ud',    emoji:'🍅'},
+  {id:169,name:'Mayonesa',           cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:170,name:'Mostaza',            cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:171,name:'Salsa Lizano',       cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:172,name:'Salsa inglesa',      cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:173,name:'Salsa soya',         cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:174,name:'Miel',               cat:'abarrotes',unit:'ud',    emoji:'🍯'},
+  {id:175,name:'Mermelada',          cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:176,name:'Mantequilla de maní',cat:'abarrotes',unit:'ud',    emoji:'🥜'},
+  {id:177,name:'Polvo de hornear',   cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:178,name:'Bicarbonato',        cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:179,name:'Vainilla',           cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:180,name:'Gelatina',           cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:181,name:'Cubitos de caldo',   cat:'abarrotes',unit:'caja',  emoji:'🧂'},
+  {id:182,name:'Sazonador',          cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:183,name:'Pimienta',           cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:184,name:'Comino',             cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:185,name:'Orégano',            cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:186,name:'Atún en aceite',     cat:'abarrotes',unit:'ud',    emoji:'🐟'},
+  {id:187,name:'Leche en polvo',     cat:'abarrotes',unit:'paq',   emoji:'🥛'},
+
+  // BEBIDAS
+  {id:200,name:'Agua',               cat:'bebidas',  unit:'lt',    emoji:'💧'},
+  {id:201,name:'Jugo natural',       cat:'bebidas',  unit:'lt',    emoji:'🧃'},
+  {id:202,name:'Jugo en caja',       cat:'bebidas',  unit:'ud',    emoji:'🧃'},
+  {id:203,name:'Refresco en polvo',  cat:'bebidas',  unit:'ud',    emoji:'🧃'},
+  {id:204,name:'Gaseosa',            cat:'bebidas',  unit:'lt',    emoji:'🥤'},
+  {id:205,name:'Cerveza',            cat:'bebidas',  unit:'ud',    emoji:'🍺'},
+  {id:206,name:'Vino',               cat:'bebidas',  unit:'ud',    emoji:'🍷'},
+  {id:207,name:'Leche vegetal',      cat:'bebidas',  unit:'lt',    emoji:'🥛'},
+  {id:208,name:'Energizante',        cat:'bebidas',  unit:'ud',    emoji:'⚡'},
+  {id:209,name:'Agua de coco',       cat:'bebidas',  unit:'ud',    emoji:'🥥'},
+
+  // LIMPIEZA
+  {id:220,name:'Detergente',         cat:'limpieza', unit:'kg',    emoji:'🧺'},
+  {id:221,name:'Suavizante',         cat:'limpieza', unit:'lt',    emoji:'🧺'},
+  {id:222,name:'Jabón de platos',    cat:'limpieza', unit:'ud',    emoji:'🧴'},
+  {id:223,name:'Cloro',              cat:'limpieza', unit:'lt',    emoji:'🧴'},
+  {id:224,name:'Desinfectante',      cat:'limpieza', unit:'lt',    emoji:'🧴'},
+  {id:225,name:'Limpiavidrios',      cat:'limpieza', unit:'ud',    emoji:'🪟'},
+  {id:226,name:'Esponja',            cat:'limpieza', unit:'ud',    emoji:'🧽'},
+  {id:227,name:'Papel higiénico',    cat:'limpieza', unit:'paq',   emoji:'🧻'},
+  {id:228,name:'Servilletas',        cat:'limpieza', unit:'paq',   emoji:'🧻'},
+  {id:229,name:'Bolsas de basura',   cat:'limpieza', unit:'paq',   emoji:'🗑'},
+  {id:230,name:'Papel toalla',       cat:'limpieza', unit:'ud',    emoji:'🧻'},
+  {id:231,name:'Escoba',             cat:'limpieza', unit:'ud',    emoji:'🧹'},
+  {id:232,name:'Trapeador',          cat:'limpieza', unit:'ud',    emoji:'🧹'},
+  {id:233,name:'Aromatizante',       cat:'limpieza', unit:'ud',    emoji:'🌸'},
+  {id:234,name:'Jabón de lavar',     cat:'limpieza', unit:'ud',    emoji:'🧼'},
+  {id:235,name:'Cera para piso',     cat:'limpieza', unit:'ud',    emoji:'✨'},
+  {id:236,name:'Guantes de limpieza',cat:'limpieza', unit:'ud',    emoji:'🧤'},
+
+  // HIGIENE
+  {id:250,name:'Shampoo',            cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:251,name:'Acondicionador',     cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:252,name:'Jabón de baño',      cat:'higiene',  unit:'ud',    emoji:'🧼'},
+  {id:253,name:'Desodorante',        cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:254,name:'Pasta de dientes',   cat:'higiene',  unit:'ud',    emoji:'🪥'},
+  {id:255,name:'Cepillo de dientes', cat:'higiene',  unit:'ud',    emoji:'🪥'},
+  {id:256,name:'Rasuradora',         cat:'higiene',  unit:'ud',    emoji:'🪒'},
+  {id:257,name:'Crema corporal',     cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:258,name:'Toalla sanitaria',   cat:'higiene',  unit:'paq',   emoji:'🌸'},
+  {id:259,name:'Algodón',            cat:'higiene',  unit:'ud',    emoji:'🌸'},
+  {id:260,name:'Alcohol',            cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:261,name:'Pañales',            cat:'higiene',  unit:'paq',   emoji:'👶'},
+  {id:262,name:'Protector solar',    cat:'higiene',  unit:'ud',    emoji:'☀️'},
+  {id:263,name:'Hilo dental',        cat:'higiene',  unit:'ud',    emoji:'🪥'},
+  {id:264,name:'Enjuague bucal',     cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:265,name:'Toallas húmedas',    cat:'higiene',  unit:'paq',   emoji:'🌿'},
+
+  // SNACKS (continuación)
+  {id:292,name:'Gomitas',            cat:'snacks',   unit:'paq',   emoji:'🍬'},
+
+  // SNACKS — nuevos
+  {id:293,name:'Cereal de desayuno', cat:'snacks',   unit:'paq',   emoji:'🥣'},
+  {id:294,name:'Chifles',            cat:'snacks',   unit:'paq',   emoji:'🍌'},
+  {id:295,name:'Nachos',             cat:'snacks',   unit:'paq',   emoji:'🌽'},
+  {id:296,name:'Chicharrón',         cat:'snacks',   unit:'paq',   emoji:'🥩'},
+  {id:297,name:'Galletas de arroz',  cat:'snacks',   unit:'paq',   emoji:'🍚'},
+  {id:298,name:'Frituras de maíz',   cat:'snacks',   unit:'paq',   emoji:'🌽'},
+  {id:299,name:'Paletas de hielo',   cat:'snacks',   unit:'ud',    emoji:'🍭'},
+  {id:300,name:'Donas',              cat:'snacks',   unit:'paq',   emoji:'🍩'},
+  {id:301,name:'Tostadas',           cat:'snacks',   unit:'paq',   emoji:'🫓'},
+  {id:302,name:'Turrones',           cat:'snacks',   unit:'ud',    emoji:'🍬'},
+  {id:303,name:'Maíz pinto tostado', cat:'snacks',   unit:'paq',   emoji:'🌽'},
+
+  // LIMPIEZA — nuevos
+  {id:310,name:'Desengrasante',      cat:'limpieza', unit:'ud',    emoji:'🧴'},
+  {id:311,name:'Quitamanchas',       cat:'limpieza', unit:'ud',    emoji:'🧴'},
+  {id:312,name:'Limpiador de baño',  cat:'limpieza', unit:'ud',    emoji:'🚿'},
+  {id:313,name:'Pastilla de inodoro',cat:'limpieza', unit:'ud',    emoji:'🚽'},
+  {id:314,name:'Escobilla de baño',  cat:'limpieza', unit:'ud',    emoji:'🪣'},
+  {id:315,name:'Recogedor',          cat:'limpieza', unit:'ud',    emoji:'🧹'},
+  {id:316,name:'Papel aluminio',     cat:'limpieza', unit:'ud',    emoji:'✨'},
+  {id:317,name:'Papel film',         cat:'limpieza', unit:'ud',    emoji:'🎁'},
+  {id:318,name:'Bolsas para congelar',cat:'limpieza',unit:'paq',   emoji:'🧊'},
+  {id:319,name:'Bolsas zip',         cat:'limpieza', unit:'paq',   emoji:'🤐'},
+  {id:320,name:'Filtros de café',    cat:'limpieza', unit:'paq',   emoji:'☕'},
+  {id:321,name:'Fósforos',           cat:'limpieza', unit:'caja',  emoji:'🔥'},
+  {id:322,name:'Encendedor',         cat:'limpieza', unit:'ud',    emoji:'🔥'},
+  {id:323,name:'Velas',              cat:'limpieza', unit:'paq',   emoji:'🕯'},
+  {id:324,name:'Jalador de agua',    cat:'limpieza', unit:'ud',    emoji:'💧'},
+  {id:325,name:'Mopa',               cat:'limpieza', unit:'ud',    emoji:'🧹'},
+  {id:326,name:'Limpiador multiusos',cat:'limpieza', unit:'ud',    emoji:'🧴'},
+  {id:327,name:'Cepillo de fregar',  cat:'limpieza', unit:'ud',    emoji:'🧽'},
+  {id:328,name:'Estropajo',          cat:'limpieza', unit:'ud',    emoji:'🧽'},
+  {id:329,name:'Detergente líquido', cat:'limpieza', unit:'lt',    emoji:'🧴'},
+  {id:330,name:'Pastillas lavavajillas',cat:'limpieza',unit:'paq', emoji:'🧴'},
+  {id:331,name:'Destaponador',       cat:'limpieza', unit:'ud',    emoji:'🪠'},
+  {id:332,name:'Balde',              cat:'limpieza', unit:'ud',    emoji:'🪣'},
+  {id:333,name:'Lustra muebles',     cat:'limpieza', unit:'ud',    emoji:'✨'},
+  {id:334,name:'Insecticida',        cat:'limpieza', unit:'ud',    emoji:'🐛'},
+
+  // HIGIENE — nuevos
+  {id:350,name:'Curitas',            cat:'higiene',  unit:'caja',  emoji:'🩹'},
+  {id:351,name:'Analgésico',         cat:'higiene',  unit:'caja',  emoji:'💊'},
+  {id:352,name:'Antigripal',         cat:'higiene',  unit:'caja',  emoji:'💊'},
+  {id:353,name:'Antiácido',          cat:'higiene',  unit:'caja',  emoji:'💊'},
+  {id:354,name:'Repelente',          cat:'higiene',  unit:'ud',    emoji:'🦟'},
+  {id:355,name:'Vitaminas',          cat:'higiene',  unit:'ud',    emoji:'💊'},
+  {id:356,name:'Termómetro',         cat:'higiene',  unit:'ud',    emoji:'🌡'},
+  {id:357,name:'Vendas',             cat:'higiene',  unit:'ud',    emoji:'🩹'},
+  {id:358,name:'Crema facial',       cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:359,name:'Colonia',            cat:'higiene',  unit:'ud',    emoji:'💐'},
+  {id:360,name:'Peine',              cat:'higiene',  unit:'ud',    emoji:'💈'},
+  {id:361,name:'Cepillo de cabello', cat:'higiene',  unit:'ud',    emoji:'💈'},
+  {id:362,name:'Cortaúñas',          cat:'higiene',  unit:'ud',    emoji:'✂️'},
+  {id:363,name:'Pinzas de depilar',  cat:'higiene',  unit:'ud',    emoji:'🔧'},
+  {id:364,name:'Tinte para cabello', cat:'higiene',  unit:'ud',    emoji:'🎨'},
+  {id:365,name:'Gel para cabello',   cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:366,name:'Removedor',          cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:367,name:'Esmalte de uñas',    cat:'higiene',  unit:'ud',    emoji:'💅'},
+  {id:368,name:'Tampones',           cat:'higiene',  unit:'paq',   emoji:'🌸'},
+  {id:369,name:'Jabón íntimo',       cat:'higiene',  unit:'ud',    emoji:'🧼'},
+  {id:370,name:'Crema para manos',   cat:'higiene',  unit:'ud',    emoji:'🧴'},
+  {id:371,name:'Bálsamo labial',     cat:'higiene',  unit:'ud',    emoji:'💄'},
+
+  // ABARROTES — nuevos
+  {id:390,name:'Pasta de tomate',    cat:'abarrotes',unit:'ud',    emoji:'🍅'},
+  {id:391,name:'Crema de leche',     cat:'abarrotes',unit:'ud',    emoji:'🥛'},
+  {id:392,name:'Leche evaporada',    cat:'abarrotes',unit:'ud',    emoji:'🥛'},
+  {id:393,name:'Salsa BBQ',          cat:'abarrotes',unit:'ud',    emoji:'🍖'},
+  {id:394,name:'Aderezo para ensalada',cat:'abarrotes',unit:'ud',  emoji:'🥗'},
+  {id:395,name:'Cúrcuma',            cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:396,name:'Canela',             cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:397,name:'Laurel',             cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:398,name:'Tomillo',            cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:399,name:'Ajo en polvo',       cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:400,name:'Aceitunas',          cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:401,name:'Pepinillos',         cat:'abarrotes',unit:'ud',    emoji:'🥒'},
+  {id:402,name:'Encurtidos',         cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:403,name:'Pasta de ají',       cat:'abarrotes',unit:'ud',    emoji:'🌶'},
+  {id:404,name:'Paprika',            cat:'abarrotes',unit:'ud',    emoji:'🌶'},
+  {id:405,name:'Azafrán',            cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:406,name:'Salsa picante',      cat:'abarrotes',unit:'ud',    emoji:'🌶'},
+  {id:407,name:'Salsa teriyaki',     cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:408,name:'Salsa de ají dulce', cat:'abarrotes',unit:'ud',    emoji:'🫙'},
+  {id:409,name:'Dulce de tapa',      cat:'abarrotes',unit:'ud',    emoji:'🍯'},
+  {id:410,name:'Azúcar morena',      cat:'abarrotes',unit:'kg',    emoji:'🍬'},
+  {id:411,name:'Miel de caña',       cat:'abarrotes',unit:'ud',    emoji:'🍯'},
+  {id:412,name:'Levadura',           cat:'abarrotes',unit:'ud',    emoji:'🌾'},
+  {id:413,name:'Cacao en polvo',     cat:'abarrotes',unit:'ud',    emoji:'🍫'},
+  {id:414,name:'Nuez moscada',       cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:415,name:'Clavo de olor',      cat:'abarrotes',unit:'ud',    emoji:'🌿'},
+  {id:416,name:'Pimienta negra',     cat:'abarrotes',unit:'ud',    emoji:'🧂'},
+  {id:417,name:'Chile molido',       cat:'abarrotes',unit:'ud',    emoji:'🌶'},
+
+  // VERDURAS — nuevas
+  {id:430,name:'Coliflor',           cat:'verduras', unit:'ud',    emoji:'🥦'},
+  {id:431,name:'Pimiento rojo',      cat:'verduras', unit:'ud',    emoji:'🫑'},
+  {id:432,name:'Pimiento amarillo',  cat:'verduras', unit:'ud',    emoji:'🫑'},
+  {id:433,name:'Acelga',             cat:'verduras', unit:'atado', emoji:'🥬'},
+  {id:434,name:'Hongos',             cat:'verduras', unit:'kg',    emoji:'🍄'},
+  {id:435,name:'Espárrago',          cat:'verduras', unit:'atado', emoji:'🌿'},
+  {id:436,name:'Berenjena',          cat:'verduras', unit:'ud',    emoji:'🍆'},
+  {id:437,name:'Rábano',             cat:'verduras', unit:'atado', emoji:'🌱'},
+  {id:438,name:'Arúgula',            cat:'verduras', unit:'atado', emoji:'🥬'},
+  {id:439,name:'Nabo',               cat:'verduras', unit:'kg',    emoji:'🌱'},
+  {id:440,name:'Guisantes',          cat:'verduras', unit:'kg',    emoji:'🫛'},
+  {id:441,name:'Alcachofa',          cat:'verduras', unit:'ud',    emoji:'🌿'},
+  {id:442,name:'Aguacate Hass',      cat:'verduras', unit:'ud',    emoji:'🥑'},
+  {id:443,name:'Puerro',             cat:'verduras', unit:'ud',    emoji:'🌿'},
+
+  // FRUTAS — nuevas
+  {id:460,name:'Kiwi',               cat:'frutas',   unit:'ud',    emoji:'🥝'},
+  {id:461,name:'Coco',               cat:'frutas',   unit:'ud',    emoji:'🥥'},
+  {id:462,name:'Toronja',            cat:'frutas',   unit:'ud',    emoji:'🍊'},
+  {id:463,name:'Mora',               cat:'frutas',   unit:'kg',    emoji:'🫐'},
+  {id:464,name:'Marañón',            cat:'frutas',   unit:'kg',    emoji:'🟡'},
+  {id:465,name:'Nance',              cat:'frutas',   unit:'kg',    emoji:'🟡'},
+  {id:466,name:'Rambután',           cat:'frutas',   unit:'kg',    emoji:'🔴'},
+  {id:467,name:'Arándanos',          cat:'frutas',   unit:'kg',    emoji:'🫐'},
+  {id:468,name:'Ciruela',            cat:'frutas',   unit:'kg',    emoji:'🟣'},
+  {id:469,name:'Caqui',              cat:'frutas',   unit:'ud',    emoji:'🟠'},
+  {id:470,name:'Tamarindo',          cat:'frutas',   unit:'kg',    emoji:'🟤'},
+  {id:471,name:'Maracuyá',           cat:'frutas',   unit:'ud',    emoji:'🟡'},
+
+  // BEBIDAS — nuevas
+  {id:480,name:'Malta',              cat:'bebidas',  unit:'ud',    emoji:'🍺'},
+  {id:481,name:'Horchata',           cat:'bebidas',  unit:'lt',    emoji:'🥛'},
+  {id:482,name:'Sidra',              cat:'bebidas',  unit:'ud',    emoji:'🍾'},
+  {id:483,name:'Cacao caliente',     cat:'bebidas',  unit:'paq',   emoji:'☕'},
+  {id:484,name:'Jugo de aloe',       cat:'bebidas',  unit:'ud',    emoji:'🌿'},
+  {id:485,name:'Agua con gas',       cat:'bebidas',  unit:'lt',    emoji:'💧'},
+  {id:486,name:'Isotónico',          cat:'bebidas',  unit:'ud',    emoji:'⚡'},
+  {id:487,name:'Ron',                cat:'bebidas',  unit:'ud',    emoji:'🥃'},
+  {id:488,name:'Licor',              cat:'bebidas',  unit:'ud',    emoji:'🥃'},
+
+  // PANADERÍA — nuevas
+  {id:495,name:'Queque',             cat:'panaderia',unit:'ud',    emoji:'🎂'},
+  {id:496,name:'Bizcocho',           cat:'panaderia',unit:'ud',    emoji:'🍰'},
+  {id:497,name:'Bagel',              cat:'panaderia',unit:'ud',    emoji:'🥯'},
+  {id:498,name:'Croissant',          cat:'panaderia',unit:'ud',    emoji:'🥐'},
+  {id:499,name:'Galletas de animalito',cat:'panaderia',unit:'paq', emoji:'🦒'},
+  {id:500,name:'Pan pita',           cat:'panaderia',unit:'paq',   emoji:'🫓'},
+  {id:501,name:'Suspiro',            cat:'panaderia',unit:'ud',    emoji:'☁️'},
+  {id:502,name:'Galletas de soda',   cat:'panaderia',unit:'paq',   emoji:'🍪'},
+
+  // CONGELADOS — categoría nueva
+  {id:510,name:'Pizza congelada',    cat:'congelados',unit:'ud',   emoji:'🍕'},
+  {id:511,name:'Nuggets de pollo',   cat:'congelados',unit:'paq',  emoji:'🍗'},
+  {id:512,name:'Papas congeladas',   cat:'congelados',unit:'paq',  emoji:'🥔'},
+  {id:513,name:'Verduras congeladas',cat:'congelados',unit:'paq',  emoji:'🥦'},
+  {id:514,name:'Mariscos congelados',cat:'congelados',unit:'paq',  emoji:'🦐'},
+  {id:515,name:'Helado de crema',    cat:'congelados',unit:'ud',   emoji:'🍨'},
+  {id:516,name:'Carne congelada',    cat:'congelados',unit:'kg',   emoji:'🥩'},
+  {id:517,name:'Pollo congelado',    cat:'congelados',unit:'kg',   emoji:'🍗'},
+  {id:518,name:'Pescado congelado',  cat:'congelados',unit:'kg',   emoji:'🐟'},
+  {id:519,name:'Hamburguesas cong.', cat:'congelados',unit:'paq',  emoji:'🍔'},
+  {id:520,name:'Burritos congelados',cat:'congelados',unit:'paq',  emoji:'🌯'},
+  {id:521,name:'Waffles congelados', cat:'congelados',unit:'paq',  emoji:'🧇'},
+  {id:522,name:'Camaron congelado',  cat:'congelados',unit:'paq',  emoji:'🦐'},
+
+  // MASCOTAS — categoría nueva
+  {id:540,name:'Comida para perro',  cat:'mascotas', unit:'kg',    emoji:'🐕'},
+  {id:541,name:'Comida para gato',   cat:'mascotas', unit:'kg',    emoji:'🐈'},
+  {id:542,name:'Arena para gato',    cat:'mascotas', unit:'paq',   emoji:'🪨'},
+  {id:543,name:'Snack para perro',   cat:'mascotas', unit:'paq',   emoji:'🦴'},
+  {id:544,name:'Snack para gato',    cat:'mascotas', unit:'paq',   emoji:'🐟'},
+  {id:545,name:'Shampoo para mascota',cat:'mascotas',unit:'ud',    emoji:'🧴'},
+  {id:546,name:'Antiparasitario',    cat:'mascotas', unit:'ud',    emoji:'💊'},
+  {id:547,name:'Vitaminas mascota',  cat:'mascotas', unit:'ud',    emoji:'💊'},
+
+  // BEBÉS — categoría nueva
+  {id:560,name:'Leche de fórmula',   cat:'bebes',    unit:'ud',    emoji:'🍼'},
+  {id:561,name:'Colado de fruta',    cat:'bebes',    unit:'ud',    emoji:'🍎'},
+  {id:562,name:'Colado de verdura',  cat:'bebes',    unit:'ud',    emoji:'🥕'},
+  {id:563,name:'Cereal para bebé',   cat:'bebes',    unit:'paq',   emoji:'🌾'},
+  {id:564,name:'Pañitos húmedos',    cat:'bebes',    unit:'paq',   emoji:'🌿'},
+  {id:565,name:'Pañales',            cat:'bebes',    unit:'paq',   emoji:'👶'},
+  {id:566,name:'Crema para pañal',   cat:'bebes',    unit:'ud',    emoji:'🧴'},
+  {id:567,name:'Talco para bebé',    cat:'bebes',    unit:'ud',    emoji:'🌸'},
+  {id:568,name:'Shampoo para bebé',  cat:'bebes',    unit:'ud',    emoji:'🧴'},
+  {id:569,name:'Jabón para bebé',    cat:'bebes',    unit:'ud',    emoji:'🧼'},
+  {id:570,name:'Chupete',            cat:'bebes',    unit:'ud',    emoji:'🟣'},
+  {id:571,name:'Biberón',            cat:'bebes',    unit:'ud',    emoji:'🍼'},
+  {id:572,name:'Jugo para bebé',     cat:'bebes',    unit:'ud',    emoji:'🧃'},
+  {id:281,name:'Galletas saladas',   cat:'snacks',   unit:'paq',   emoji:'🍪'},
+  {id:282,name:'Nueces',             cat:'snacks',   unit:'paq',   emoji:'🥜'},
+  {id:283,name:'Maní',               cat:'snacks',   unit:'paq',   emoji:'🥜'},
+  {id:284,name:'Pasas',              cat:'snacks',   unit:'paq',   emoji:'🍇'},
+  {id:285,name:'Chocolate',          cat:'snacks',   unit:'ud',    emoji:'🍫'},
+  {id:286,name:'Palomitas',          cat:'snacks',   unit:'paq',   emoji:'🍿'},
+  {id:287,name:'Granola',            cat:'snacks',   unit:'paq',   emoji:'🌾'},
+  {id:288,name:'Barrita de cereal',  cat:'snacks',   unit:'paq',   emoji:'🌾'},
+  {id:289,name:'Helado',             cat:'snacks',   unit:'ud',    emoji:'🍦'},
+  {id:290,name:'Caramelos',          cat:'snacks',   unit:'paq',   emoji:'🍬'},
+  {id:291,name:'Chicle',             cat:'snacks',   unit:'paq',   emoji:'🫧'},
+];
+
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const STORAGE_KEY='viv3';
+let state=loadState();
+let currentCat='todos',searchQ='',checked={},shoppingMode=false,lpTab='list';
+let fetchQueue=[],fetchBusy=false,catsOpenState=true;
+let pmProductId=null; // para el modal de precio
+
+function defaultList(name='Lista 1'){return{id:'list-'+Date.now(),name,cart:{},prices:{},budget:null};}
+function loadState(){
+  try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(s&&s.lists&&s.lists.length)return s;}catch(e){}
+  const l=defaultList();return{lists:[l],activeId:l.id,history:[],priceCache:{}};
+}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function activeList(){return state.lists.find(l=>l.id===state.activeId)||state.lists[0];}
+function cart(){return activeList().cart;}
+function prices(){return activeList().prices;}
+function budget(){return activeList().budget;}
+
+let products=(function(){
+  try{const s=JSON.parse(localStorage.getItem('viv_products')||'null');if(s&&s.length)return s;}catch(e){}
+  return[...PRODUCTS_BASE];
+})();
+let nextId=products.reduce((mx,p)=>Math.max(mx,p.id),999)+1;
+function saveProducts(){localStorage.setItem('viv_products',JSON.stringify(products));}
+
+/* Migración */
+(function(){try{const o=localStorage.getItem('viv_cart');if(o){const c=JSON.parse(o);if(Object.keys(c).length&&!Object.keys(cart()).length){activeList().cart=c;saveState();}}}catch(e){}})();
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function normalize(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function fmtPrice(n){return n!=null?'₡\u00a0'+Math.round(n).toLocaleString('es-CR'):'';}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('es-CR',{day:'2-digit',month:'short',year:'numeric'});}
+
+/* ══════════════════════════════════════
+   RENDER — Categorías
+══════════════════════════════════════ */
+function renderCats(){
+  const grid=document.getElementById('catsGrid'),bar=document.getElementById('catsBar');
+  const activeCat=CATS.find(c=>c.id===currentCat);
+  grid.innerHTML=CATS.map(c=>`<div class="cat-item${currentCat===c.id?' active':''}" onclick="selectCat('${c.id}')"><span class="cat-emoji">${c.emoji}</span><span class="cat-label">${c.label}</span></div>`).join('');
+  if(currentCat!=='todos'){bar.style.display='flex';document.getElementById('catsActiveEmoji').textContent=activeCat?.emoji||'';document.getElementById('catsActiveLabel').textContent=activeCat?.label||'';}
+  else bar.style.display='none';
+}
+function toggleCats(){
+  catsOpenState=!catsOpenState;
+  document.getElementById('catsGridWrap').classList.toggle('open',catsOpenState);
+  document.getElementById('catsToggleBtn')?.classList.toggle('open',catsOpenState);
+  const arr=document.getElementById('catsArr');if(arr)arr.textContent=catsOpenState?'▼':'▲';
+}
+
+/* ══════════════════════════════════════
+   RENDER — Productos (grid principal)
+══════════════════════════════════════ */
+function getFiltered(){
+  let list=products;
+  if(currentCat!=='todos')list=list.filter(p=>p.cat===currentCat);
+  if(searchQ){const q=normalize(searchQ);list=list.filter(p=>normalize(p.name).includes(q));}
+  return list;
+}
+function renderProducts(){
+  const filtered=getFiltered(),grid=document.getElementById('productGrid'),noRes=document.getElementById('noResults'),title=document.getElementById('sectionTitle');
+  const catLabel=CATS.find(c=>c.id===currentCat)?.label||'Todos';
+  title.textContent=searchQ?`Resultados para "${searchQ}"`:currentCat==='todos'?'Todos los productos':catLabel;
+  if(!filtered.length){grid.innerHTML='';noRes.classList.add('visible');document.getElementById('searchTerm').textContent=`"${searchQ||''}"`;return;}
+  noRes.classList.remove('visible');
+  const c=cart();
+  grid.innerHTML=filtered.map(p=>{
+    const qty=c[p.id]||0,inCart=qty>0;
+    return`<div class="p-card${inCart?' in-cart':''}" id="card-${p.id}">
+      <div class="p-emoji">${p.emoji}</div><div class="p-name">${p.name}</div>
+      <div class="p-unit">${p.unit}${p.custom?'&nbsp;<span class="custom-badge">personalizado</span>':''}</div>
+      ${inCart?`<div class="qty-ctrl"><button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button><div class="qty-num">${qty}</div><button class="qty-btn" onclick="changeQty(${p.id},1)">+</button></div>`:`<button class="add-btn" onclick="addToCart(${p.id})">+ Agregar</button>`}
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   RENDER — Página de lista
+══════════════════════════════════════ */
+function renderListPage(){
+  // Selector de listas en header
+  const sel=document.getElementById('lpListSelect');
+  sel.innerHTML=state.lists.map(l=>`<option value="${l.id}"${l.id===state.activeId?' selected':''}>${l.name}</option>`).join('');
+
+  if(lpTab==='history'){renderHistory();showListUI(false);return;}
+
+  const c=cart(),p=prices(),b=budget();
+  const keys=Object.keys(c).filter(id=>c[id]>0);
+
+  if(!keys.length){
+    document.getElementById('lpItems').innerHTML=`<div class="lp-empty"><div class="lp-empty-icon">🛒</div><p>Tu lista está vacía.</p><button class="lp-empty-cta" onclick="closeListPage()">← Buscar productos</button></div>`;
+    showListUI(false);
+    document.getElementById('lpBtnShop').disabled=true;
+    return;
+  }
+  document.getElementById('lpBtnShop').disabled=false;
+
+  if(shoppingMode){renderShoppingItems(keys,c,p);showListUI('shop');return;}
+  renderListItems(keys,c,p);
+  showListUI('list');
+  // Total
+  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
+  document.getElementById('lpTotalAmount').textContent=total>0?fmtPrice(total):'(sin precios)';
+  const bi=document.getElementById('lpBudgetInput');if(b&&!bi.value)bi.value=b;
+  updateBudgetBar(total,b);
+}
+
+function showListUI(mode){
+  // mode: false | 'list' | 'shop'
+  document.getElementById('lpTotalBar').style.display=(mode==='list')?'flex':'none';
+  document.getElementById('lpFooterList').style.display=(mode==='list')?'flex':'none';
+  document.getElementById('lpFooterShop').style.display=(mode==='shop')?'flex':'none';
+  document.getElementById('lpShopProgress').style.display=(mode==='shop')?'block':'none';
+}
+
+function renderListItems(keys,c,p){
+  document.getElementById('lpItems').innerHTML=keys.map(id=>{
+    const pr=products.find(x=>x.id==id);if(!pr)return'';
+    const pv=p[id],cached=state.priceCache[pr.name],qty=c[id]||1;
+    const priceLabel=pv?fmtPrice(pv):(cached?`≈ ${fmtPrice(cached.price)}`:'+ precio');
+    const chipClass=pv?'lp-price-chip':'lp-price-chip empty';
+    const fetchId='lf-'+id;
+    return`<div class="lp-item" id="li-${id}">
+      <span class="lp-item-emoji">${pr.emoji}</span>
+      <div class="lp-item-body">
+        <div class="lp-item-name">${pr.name}</div>
+        <div class="lp-item-meta">
+          <span class="lp-item-unit">${qty} ${pr.unit}</span>
+          <span class="${chipClass}" onclick="openPriceModal(${id},'${pr.name.replace(/'/g,"\\'")}',${pv||0})">${priceLabel}</span>
+          <button class="lp-fetch-mini" id="${fetchId}" onclick="queueFetch(${id},'${pr.name.replace(/'/g,"\\'")}',event)" title="Buscar en Walmart CR">${cached?'🔄':'🔍'}</button>
+        </div>
+      </div>
+      <div class="lp-item-right">
+        <div class="lp-qty">
+          <button class="lp-qty-btn" onclick="changeQty(${id},-1)">−</button>
+          <span class="lp-qty-num">${qty}</span>
+          <button class="lp-qty-btn" onclick="changeQty(${id},1)">+</button>
+        </div>
+        <button class="lp-del" onclick="removeFromCart(${id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderShoppingItems(keys,c,p){
+  const total=keys.length,done=keys.filter(id=>checked[id]).length,pct=total?Math.round(done/total*100):0;
+  const allDone=done===total&&total>0;
+  document.getElementById('lpProgCount').textContent=`${done} de ${total} comprado${done!==1?'s':''}`;
+  document.getElementById('lpProgPct').textContent=pct+'%';
+  document.getElementById('lpProgFill').style.width=pct+'%';
+  document.getElementById('lpBtnFinish').style.display=allDone?'flex':'none';
+
+  if(allDone){
+    const totalSpent=keys.reduce((s,id)=>s+(p[id]&&checked[id]?(p[id]*(c[id]||1)):0),0);
+    document.getElementById('lpItems').innerHTML=`<div class="lp-empty"><div class="lp-empty-icon">🎉</div><h3 style="font-size:20px;font-weight:700;color:var(--green-dk)">¡Compra completada!</h3><p>Compraste ${total} productos${totalSpent>0?'<br>Total: <strong>'+fmtPrice(totalSpent)+'</strong>':''}.</p></div>`;
+    return;
+  }
+  const itemHTML=(id,isDone)=>{
+    const pr=products.find(x=>x.id==id);if(!pr)return'';
+    const pv=p[id],qty=c[id]||1;
+    const priceTag=pv?`<span style="font-size:12px;color:${isDone?'var(--gray)':'var(--green-dk)'};">${fmtPrice(pv*qty)}</span>`:'';
+    return`<div class="lp-item${isDone?' done':''}" onclick="toggleCheck(${id})">
+      <div class="lp-check">${isDone?'✓':''}</div>
+      <span class="lp-item-emoji">${pr.emoji}</span>
+      <div class="lp-item-body">
+        <div class="lp-item-name">${pr.name}</div>
+        <div class="lp-item-meta"><span class="lp-item-unit">${qty} ${pr.unit}</span>${priceTag}</div>
+      </div>
+    </div>`;
+  };
+  const pending=keys.filter(id=>!checked[id]),bought=keys.filter(id=>checked[id]);
+  let html=pending.map(id=>itemHTML(id,false)).join('');
+  if(bought.length){html+=`<div class="lp-section-hdr">✓ Comprados (${bought.length})</div>`;html+=bought.map(id=>itemHTML(id,true)).join('');}
+  document.getElementById('lpItems').innerHTML=html;
+}
+
+function renderHistory(){
+  const hist=state.history;
+  document.getElementById('lpItems').innerHTML=!hist.length
+    ?`<div class="lp-empty"><div class="lp-empty-icon">🕐</div><p>No hay listas guardadas.<br>Completá una compra para verla aquí.</p></div>`
+    :hist.slice().reverse().map(h=>`<div class="hist-item"><div class="hist-header"><div class="hist-name">📋 ${h.name}</div><div class="hist-total">${h.total>0?fmtPrice(h.total):h.count+' items'}</div></div><div class="hist-meta">${fmtDate(h.date)} · ${h.count} producto${h.count!==1?'s':''}</div><button class="hist-restore" onclick="restoreHistory('${h.id}')">↩ Cargar esta lista</button></div>`).join('');
+}
+
+function updateBudgetBar(total,b){
+  const fill=document.getElementById('lpBudgetFill'),msg=document.getElementById('lpBudgetOver');
+  if(!b||b<=0||total<=0){if(fill)fill.style.width='0%';if(msg)msg.style.display='none';return;}
+  const pct=Math.min(total/b*100,100),over=total>b;
+  if(fill){fill.style.width=pct+'%';fill.classList.toggle('over',over);}
+  if(msg)msg.style.display=over?'block':'none';
+}
+function onBudgetChange(){
+  const val=parseFloat(document.getElementById('lpBudgetInput').value)||null;
+  activeList().budget=val;saveState();
+  const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);
+  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
+  updateBudgetBar(total,val);
+}
+
+function renderAll(){renderCats();renderProducts();updateCounters();}
+
+function updateCounters(){
+  const c=cart(),keys=Object.keys(c).filter(id=>c[id]>0),total=keys.length;
+  const doneN=shoppingMode?Object.keys(checked).filter(id=>checked[id]&&c[id]>0).length:0;
+  document.getElementById('hdrCount').textContent=total;
+  const doneBadge=document.querySelector('.cart-pill .done-badge');
+  if(shoppingMode&&total>0){if(!doneBadge){const b=document.createElement('span');b.className='done-badge';b.textContent=`${doneN}/${total}`;document.querySelector('.cart-pill').appendChild(b);}else doneBadge.textContent=`${doneN}/${total}`;}
+  else if(doneBadge)doneBadge.remove();
+  const bar=document.getElementById('cartBar'),barCount=document.getElementById('barCount'),barItems=document.getElementById('barItems');
+  if(total>0){
+    bar.classList.add('visible');
+    barCount.textContent=shoppingMode?`${doneN}/${total}`:total;
+    const names=keys.slice(0,2).map(id=>{const p=products.find(x=>x.id==id);return p?p.name:'';}).filter(Boolean);
+    barItems.textContent=shoppingMode?`${doneN} comprado${doneN!==1?'s':''} · abrir`:(names.join(', ')+(total>2?'…':''));
+    bar.style.background=shoppingMode&&doneN===total&&total>0?'var(--teal)':'var(--green)';
+  }else bar.classList.remove('visible');
+}
+
+/* ══════════════════════════════════════
+   ACTIONS — Navegación
+══════════════════════════════════════ */
+function selectCat(id){
+  currentCat=id;searchQ='';document.getElementById('searchInput').value='';document.getElementById('clearSearch').classList.remove('visible');
+  if(id!=='todos'){catsOpenState=false;document.getElementById('catsGridWrap').classList.remove('open');const arr=document.getElementById('catsArr');if(arr)arr.textContent='▲';}
+  else{catsOpenState=true;document.getElementById('catsGridWrap').classList.add('open');}
+  renderAll();
+}
+function onSearch(val){
+  searchQ=val.trim();document.getElementById('clearSearch').classList.toggle('visible',val.length>0);currentCat='todos';
+  if(val.length>0&&catsOpenState){catsOpenState=false;document.getElementById('catsGridWrap').classList.remove('open');}
+  else if(val.length===0&&!catsOpenState){catsOpenState=true;document.getElementById('catsGridWrap').classList.add('open');}
+  renderAll();
+}
+function clearSearch(){
+  searchQ='';document.getElementById('searchInput').value='';document.getElementById('clearSearch').classList.remove('visible');
+  catsOpenState=true;document.getElementById('catsGridWrap').classList.add('open');currentCat='todos';renderAll();
+}
+
+/* ══════════════════════════════════════
+   ACTIONS — Cart
+══════════════════════════════════════ */
+function addToCart(id){const c=cart();c[id]=(c[id]||0)+1;saveState();renderAll();}
+function changeQty(id,delta){
+  const c=cart(),n=Math.max(0,(c[id]||0)+delta);
+  if(n===0)delete c[id];else c[id]=n;
+  saveState();renderAll();
+  if(document.getElementById('listPage').classList.contains('open'))renderListPage();
+}
+function removeFromCart(id){const c=cart();delete c[id];delete prices()[id];saveState();renderAll();renderListPage();}
+function clearCart(){if(!Object.keys(cart()).length)return;if(confirm('¿Limpiar toda la lista?')){activeList().cart={};activeList().prices={};saveState();renderAll();renderListPage();}}
+function toggleCheck(id){checked[id]=!checked[id];renderListPage();updateCounters();}
+
+/* ══════════════════════════════════════
+   PÁGINA DE LISTA — Abrir / Cerrar
+══════════════════════════════════════ */
+function openListPage(){
+  renderListPage();
+  document.getElementById('listPage').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeListPage(){
+  document.getElementById('listPage').classList.remove('open');
+  document.body.style.overflow='';
+  renderAll(); // actualizar contadores
+}
+function switchLpTab(tab,el){
+  lpTab=tab;
+  document.getElementById('tabList').classList.toggle('active',tab==='list');
+  document.getElementById('tabHistory').classList.toggle('active',tab==='history');
+  renderListPage();
+}
+function switchListFromSelect(id){
+  state.activeId=id;shoppingMode=false;checked={};saveState();renderListPage();renderAll();
+}
+
+/* ══════════════════════════════════════
+   LISTAS MÚLTIPLES
+══════════════════════════════════════ */
+function addList(){
+  const n=prompt('Nombre de la nueva lista:','Lista '+(state.lists.length+1));if(!n)return;
+  const l=defaultList(n.trim());state.lists.push(l);state.activeId=l.id;
+  saveState();renderListPage();renderAll();
+}
+function restoreHistory(id){
+  const h=state.history.find(x=>x.id===id);if(!h)return;
+  if(!confirm(`¿Cargar "${h.name}" como nueva lista?`))return;
+  const l=defaultList(h.name+' (copia)');
+  h.items.forEach(item=>{const pr=products.find(p=>normalize(p.name)===normalize(item.name));if(pr){l.cart[pr.id]=item.qty;if(item.price)l.prices[pr.id]=item.price;}});
+  state.lists.push(l);state.activeId=l.id;saveState();lpTab='list';
+  document.getElementById('tabList').classList.add('active');
+  document.getElementById('tabHistory').classList.remove('active');
+  renderListPage();renderAll();
+}
+
+/* ══════════════════════════════════════
+   HISTORIAL
+══════════════════════════════════════ */
+function saveToHistory(){
+  const l=activeList(),c=l.cart,p=l.prices,keys=Object.keys(c).filter(id=>c[id]>0);
+  if(!keys.length)return;
+  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
+  const entry={id:'h'+Date.now(),name:l.name,date:Date.now(),count:keys.length,total,
+    items:keys.map(id=>{const pr=products.find(x=>x.id==id);return pr?{name:pr.name,qty:c[id],unit:pr.unit,price:p[id]||null}:null;}).filter(Boolean)};
+  state.history.push(entry);if(state.history.length>20)state.history.shift();saveState();
+}
+
+/* ══════════════════════════════════════
+   MODO COMPRA
+══════════════════════════════════════ */
+function startShopping(){
+  const keys=Object.keys(cart()).filter(id=>cart()[id]>0);if(!keys.length)return;
+  shoppingMode=true;checked={};renderListPage();updateCounters();
+}
+function exitShopping(){shoppingMode=false;checked={};renderListPage();updateCounters();}
+function finishShopping(){
+  saveToHistory();
+  if(confirm('¿Limpiar los productos comprados de la lista?')){
+    Object.keys(checked).forEach(id=>{if(checked[id]){delete cart()[id];delete prices()[id];}});
+    saveState();
+  }
+  shoppingMode=false;checked={};renderListPage();renderAll();
+}
+function uncheckAll(){checked={};renderListPage();}
+
+/* ══════════════════════════════════════
+   PRECIO — Modal tap-to-edit
+══════════════════════════════════════ */
+function openPriceModal(id,name,current){
+  pmProductId=id;
+  document.getElementById('pmTitle').textContent='Precio de '+name;
+  document.getElementById('pmInput').value=current>0?current:'';
+  document.getElementById('priceModal').classList.add('open');
+  setTimeout(()=>document.getElementById('pmInput').focus(),100);
+}
+function closePriceModal(){document.getElementById('priceModal').classList.remove('open');pmProductId=null;}
+function savePriceModal(){
+  const val=parseFloat(document.getElementById('pmInput').value)||null;
+  if(pmProductId!==null){
+    const p=prices();if(val&&val>0)p[pmProductId]=val;else delete p[pmProductId];
+    saveState();
+  }
+  closePriceModal();renderListPage();
+}
+
+/* ══════════════════════════════════════
+   PRICE SCRAPER — Jina.ai + Walmart CR
+   Sin API key · Fuente pública · Cache 24h
+══════════════════════════════════════ */
+const JINA_BASE='https://r.jina.ai/';
+const WALMART_SEARCH='https://www.walmart.co.cr/busca?ft=';
+const PRICE_TTL=24*60*60*1000;
+
+function queueFetch(productId,productName,evt){
+  if(evt)evt.stopPropagation();
+  const btn=document.getElementById('lf-'+productId);
+  if(btn){btn.classList.add('loading');btn.textContent='⏳';}
+  showToast('🔍 Buscando "'+productName+'" en Walmart CR…');
+  fetchQueue.push({productId,productName});
+  if(!fetchBusy)processQueue();
+}
+async function processQueue(){
+  if(!fetchQueue.length){fetchBusy=false;return;}fetchBusy=true;
+  const {productId,productName}=fetchQueue.shift();
+  try{
+    const price=await fetchPriceWalmart(productName);
+    const btn=document.getElementById('lf-'+productId);
+    if(price!=null){
+      state.priceCache[productName]={price,source:'Walmart CR',updated:Date.now()};
+      const p=prices();if(!p[productId])p[productId]=price;
+      saveState();renderListPage();updateCounters();
+      showToast('✅ '+productName+': '+fmtPrice(price)+' (Walmart CR)');
+      if(btn){btn.textContent='🔄';btn.classList.remove('loading');}
+    }else{
+      showToast('⚠ Sin precio para "'+productName+'"');
+      if(btn){btn.textContent='🔍';btn.classList.remove('loading');}
+    }
+  }catch(e){
+    showToast('❌ Error de conexión');
+    const btn=document.getElementById('lf-'+productId);
+    if(btn){btn.textContent='🔍';btn.classList.remove('loading');}
+  }
+  setTimeout(()=>processQueue(),2200);
+}
+async function fetchPriceWalmart(productName){
+  const cached=state.priceCache[productName];
+  if(cached&&Date.now()-cached.updated<PRICE_TTL)return cached.price;
+  const url=JINA_BASE+WALMART_SEARCH+encodeURIComponent(productName);
+  const res=await fetch(url,{headers:{'Accept':'text/plain'}});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const text=await res.text();
+  const re=/₡\s*([\d]+(?:[.,][\d]+)*)/g;
+  const matches=[...text.matchAll(re)];
+  if(!matches.length)return null;
+  const parsed=matches.map(m=>{let r=m[1];if(r.includes(','))r=r.split(',')[0];return parseInt(r.replace(/\./g,''));}).filter(n=>n>=100&&n<300000);
+  if(!parsed.length)return null;
+  parsed.sort((a,b)=>a-b);return parsed[Math.floor(parsed.length/2)];
+}
+async function fetchAllPrices(){
+  const c=cart(),keys=Object.keys(c).filter(id=>c[id]>0);
+  if(!keys.length){alert('Agregá productos primero.');return;}
+  showToast('⏳ Buscando precios de '+keys.length+' productos…');
+  keys.forEach(id=>{const pr=products.find(x=>x.id==id);if(pr)queueFetch(id,pr.name);});
+}
+function showToast(msg){
+  const t=document.getElementById('scraperToast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ══════════════════════════════════════
+   COMPARTIR
+══════════════════════════════════════ */
+function shareList(){
+  const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);
+  if(!keys.length){alert('La lista está vacía.');return;}
+  const lines=keys.map(id=>{const pr=products.find(x=>x.id==id);if(!pr)return'';const pv=p[id],qty=c[id]||1;return`${pr.emoji} ${qty} ${pr.unit} — ${pr.name}${pv?'  '+fmtPrice(pv*qty):''}`;}).filter(Boolean);
+  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
+  const text=`🛒 *${activeList().name}*\n\n${lines.join('\n')}${total>0?'\n\n💰 Total estimado: '+fmtPrice(total):''}`;
+  if(navigator.share)navigator.share({title:'Lista de Víveres',text});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>showToast('✅ Lista copiada'));
+  else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('✅ Lista copiada');}
+}
+
+/* ══════════════════════════════════════
+   PRODUCTO PERSONALIZADO
+══════════════════════════════════════ */
+function openModal(){
+  const q=document.getElementById('searchInput').value.trim();if(q)document.getElementById('customName').value=q;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('customName').focus(),100);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+function addCustomProduct(){
+  const name=document.getElementById('customName').value.trim();if(!name){alert('Escribí el nombre del producto.');return;}
+  const unit=document.getElementById('customUnit').value,cat=document.getElementById('customCat').value;
+  const emojis={granos:'🌾',lacteos:'🥛',carnes:'🥩',frutas:'🍎',verduras:'🥦',panaderia:'🍞',abarrotes:'🧂',bebidas:'🧃',limpieza:'🧹',higiene:'🧴',snacks:'🍫',congelados:'❄️',mascotas:'🐾',bebes:'👶',otros:'📦'};
+  const p={id:nextId++,name,cat,unit,emoji:emojis[cat]||'📦',custom:true};
+  products.push(p);saveProducts();cart()[p.id]=1;saveState();
+  document.getElementById('customName').value='';closeModal();currentCat='todos';searchQ='';document.getElementById('searchInput').value='';renderAll();
+}
+
+/* ══════════════════════════════════════
+   KEYBOARD & OVERLAYS
+══════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closePriceModal();closeListPage();}
+  if(e.key==='Enter'){
+    if(document.getElementById('modal').classList.contains('open'))addCustomProduct();
+    if(document.getElementById('priceModal').classList.contains('open'))savePriceModal();
+  }
+});
+document.getElementById('priceModal').addEventListener('click',function(e){if(e.target===this)closePriceModal();});
+
+/* Init */
+renderAll();
+</script>
+</body>
+</html>
