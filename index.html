@@ -310,29 +310,27 @@ header{
 
 /* ═══ MÚLTIPLES LISTAS — tabs ═══ */
 /* ═══ LISTA — Página completa deslizable ═══ */
+/* ── Lista — Página completa (cubre TODO el viewport) ── */
 #listPage{
-  position:fixed;inset:0;z-index:200;
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;   /* cubre el 100% — sin max-width */
+  z-index:200;
   background:var(--gray-lt);
   display:flex;flex-direction:column;
   transform:translateX(100%);
-  transition:transform .3s cubic-bezier(.4,0,.2,1);
-  max-width:900px; /* misma restricción que el main */
-  left:0;right:0;margin:0 auto;
+  transition:transform .32s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
 }
 #listPage.open{transform:translateX(0)}
 
-/* Sombra al lado izquierdo cuando está abierta */
-#listPage.open::before{
-  content:'';position:fixed;left:-100vw;top:0;width:100vw;height:100vh;
-  background:rgba(0,0,0,.5);pointer-events:all;
-}
-
-/* Header de la página lista */
+/* ── Header list page — centrado en desktop ── */
 .lp-header{
-  background:var(--green);padding:0 14px;
+  background:var(--green);padding:0 16px;
   display:flex;align-items:center;gap:10px;min-height:54px;
   flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.15);
 }
+/* Limitar el ancho interno en desktop */
+.lp-inner{max-width:860px;margin:0 auto;width:100%;}
 .lp-back{
   background:rgba(255,255,255,.18);border:none;border-radius:10px;
   color:#fff;font-size:15px;font-weight:600;cursor:pointer;
@@ -383,31 +381,27 @@ header{
 }
 .lp-list-add:hover{background:rgba(255,255,255,.3)}
 
-/* ═══ ITEMS DE LISTA — estilo recibo compacto ═══ */
+/* ═══ ITEMS DE LISTA — diseño limpio y simple ═══ */
 #lpItems{
   flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   background:#fff;
 }
-.lp-empty{
-  display:flex;flex-direction:column;align-items:center;
-  gap:12px;padding:48px 20px;text-align:center;
-}
+.lp-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 20px;text-align:center;}
 .lp-empty-icon{font-size:52px}
 .lp-empty p{font-size:15px;color:var(--gray)}
-.lp-empty-cta{
-  padding:12px 24px;border-radius:100px;background:var(--green);
-  color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;
-}
+.lp-empty-cta{padding:12px 24px;border-radius:100px;background:var(--green);color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;}
 
-/* Item de lista — filas compactas */
+/* Item limpio — una sola línea principal */
 .lp-item{
   display:flex;align-items:center;gap:10px;
-  padding:10px 14px;border-bottom:1px solid var(--border);
+  padding:12px 16px;border-bottom:1px solid var(--border);
   background:#fff;transition:background .12s;
 }
+.lp-item:last-child{border-bottom:none}
 .lp-item:active{background:var(--gray-lt)}
-.lp-item.done{background:#f0fdf4}
-.lp-item-emoji{font-size:22px;flex-shrink:0;width:30px;text-align:center}
+.lp-item.done{background:#f0fdf4;opacity:.8}
+
+.lp-item-emoji{font-size:20px;flex-shrink:0;width:28px;text-align:center}
 .lp-item-body{flex:1;min-width:0}
 .lp-item-name{
   font-size:14px;font-weight:600;color:var(--gray-dk);
@@ -415,63 +409,36 @@ header{
   transition:all .2s;
 }
 .lp-item.done .lp-item-name{text-decoration:line-through;color:var(--gray)}
-.lp-item-meta{
-  display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;
-}
-.lp-item-unit{font-size:12px;color:var(--gray)}
-.lp-price-chip{
-  display:inline-flex;align-items:center;gap:3px;
-  font-size:12px;font-weight:600;color:var(--green-dk);
-  background:var(--green-lt);border-radius:100px;
-  padding:1px 8px;cursor:pointer;border:1px solid rgba(22,163,74,.2);
-  transition:background .15s;
-}
-.lp-price-chip:hover{background:#bbf7d0}
-.lp-price-chip.empty{color:var(--gray);background:var(--gray-lt);border-color:var(--border)}
-.lp-fetch-mini{
-  font-size:12px;color:var(--gray);cursor:pointer;background:none;border:none;
-  padding:1px 4px;border-radius:6px;transition:color .15s;
-}
-.lp-fetch-mini:hover{color:var(--teal)}
-.lp-fetch-mini.loading{animation:spin 1s linear infinite;display:inline-block}
-.lp-item-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
 
-/* Qty control compacto */
-.lp-qty{
-  display:flex;align-items:center;
-  border:1.5px solid var(--border);border-radius:8px;overflow:hidden;
+/* Sub-línea: unidad + precio (simple, no chips) */
+.lp-item-sub{
+  display:flex;align-items:center;gap:6px;margin-top:2px;
+  font-size:12px;color:var(--gray);
 }
-.lp-qty-btn{
-  background:var(--gray-lt);border:none;
-  width:28px;height:28px;font-size:16px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .15s;font-weight:700;line-height:1;
+.lp-price-tag{
+  color:var(--green-dk);font-weight:600;cursor:pointer;
+  text-decoration:underline dotted;
 }
+.lp-price-tag:hover{color:var(--green)}
+.lp-no-price{color:#b5b0aa;cursor:pointer;}
+.lp-no-price:hover{color:var(--gray-dk)}
+
+/* Controles derecha: qty + delete */
+.lp-item-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.lp-qty{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+.lp-qty-btn{background:var(--gray-lt);border:none;width:28px;height:28px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:background .12s;}
 .lp-qty-btn:hover{background:#e7e5e4}
-.lp-qty-num{
-  min-width:24px;text-align:center;font-size:13px;
-  font-weight:700;color:var(--gray-dk);padding:0 2px;
-}
-.lp-del{
-  background:none;border:none;color:#d1cac6;font-size:18px;
-  cursor:pointer;padding:4px;line-height:1;flex-shrink:0;
-}
+.lp-qty-num{min-width:22px;text-align:center;font-size:13px;font-weight:700;color:var(--gray-dk);}
+.lp-del{background:none;border:none;color:#d1cac6;font-size:18px;cursor:pointer;padding:4px;line-height:1;}
 .lp-del:hover{color:var(--red)}
 
-/* Check circle para modo compra */
-.lp-check{
-  width:26px;height:26px;border-radius:50%;border:2px solid var(--border);
-  display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;transition:all .2s;font-size:13px;cursor:pointer;
-}
-.lp-item.done .lp-check{background:var(--green);border-color:var(--green);color:#fff}
+/* Check circle (modo compra) */
+.lp-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;cursor:pointer;font-size:12px;}
+.lp-item.done .lp-check{background:var(--green);border-color:var(--green);color:#fff;}
 
-/* Sección "comprados" en modo compra */
-.lp-section-hdr{
-  padding:8px 14px 4px;font-size:11px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.8px;color:var(--gray);background:var(--gray-lt);
-  border-bottom:1px solid var(--border);
-}
+/* Sección comprados */
+.lp-section-hdr{padding:7px 16px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--gray);background:var(--gray-lt);border-bottom:1px solid var(--border);}
+
 
 /* ═══ TOTAL Y PRESUPUESTO ═══ */
 .lp-total-bar{
@@ -770,6 +737,70 @@ header{
 }
 .btn-add-custom:hover{background:#0f766e}
 
+/* ── Sort button ── */
+.lp-sort-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:100px;
+  background:var(--gray-lt);border:1.5px solid var(--border);
+  font-size:12px;font-weight:600;color:var(--gray-dk);cursor:pointer;
+  transition:all .18s;white-space:nowrap;
+}
+.lp-sort-btn:hover{background:#e7e5e4;border-color:#c7c4c0}
+.lp-sort-btn.active{background:var(--green-lt);border-color:var(--green);color:var(--green-dk)}
+.lp-sort-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 16px;background:#fff;border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.lp-sort-label{font-size:12px;color:var(--gray)}
+.lp-sort-count{font-size:12px;font-weight:600;color:var(--gray-dk)}
+.hdr-list-btn{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:100px;padding:6px 12px;color:#fff;cursor:pointer;font-size:13px;font-weight:600;max-width:140px;transition:background .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hdr-list-btn:hover{background:rgba(255,255,255,.28)}
+.hdr-list-arr{font-size:10px;opacity:.8;flex-shrink:0}
+.active-list-bar{background:var(--green-lt);border-bottom:1px solid rgba(22,163,74,.2);padding:5px 14px;font-size:12px;color:var(--green-dk);}
+.active-list-bar strong{font-weight:700}
+/* List Switcher Sheet */
+.ls-sheet{position:fixed;bottom:0;left:0;right:0;z-index:350;background:#fff;border-radius:20px 20px 0 0;max-width:900px;margin:0 auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 -4px 30px rgba(0,0,0,.15);}
+.ls-sheet.open{transform:translateY(0)}
+.ls-drag{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0}
+.ls-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid var(--border);}
+.ls-title{font-size:16px;font-weight:700;color:var(--gray-dk)}
+.ls-close{background:var(--gray-lt);border:none;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ls-items{max-height:50vh;overflow-y:auto}
+.ls-item{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.ls-item:hover{background:var(--gray-lt)}.ls-item.active{background:var(--green-lt)}
+.ls-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.ls-item.active .ls-check{background:var(--green);border-color:var(--green);color:#fff}
+.ls-info{flex:1;min-width:0}
+.ls-name-input{border:none;outline:none;background:transparent;font-size:15px;font-weight:600;color:var(--gray-dk);width:100%;}
+.ls-meta{font-size:12px;color:var(--gray);margin-top:2px}
+.ls-del{background:none;border:none;color:#d1cac6;font-size:18px;cursor:pointer;padding:4px}
+.ls-del:hover{color:var(--red)}
+.ls-footer{padding:12px 18px;border-top:1px solid var(--border);}
+.ls-add-btn{width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--green);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;}
+.ls-add-btn:hover{background:var(--green-dk)}
+/* List page name editable */
+.lp-list-name{font-size:15px;font-weight:700;color:#fff;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.5);}
+.lp-list-arr{color:rgba(255,255,255,.7);font-size:11px;margin-left:3px;cursor:pointer}
+.lp-prices-btn{padding:5px 12px;border-radius:100px;background:var(--teal);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s;}
+.lp-prices-btn:hover{background:#0f766e}
+/* Price modal stores */
+.pm-stores{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.pm-store-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:all .15s;}
+.pm-store-row:hover,.pm-store-row.cheapest{border-color:var(--green);background:var(--green-lt)}
+.pm-store-row.loading{opacity:.55;pointer-events:none}
+.pm-store-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.pm-store-name{font-size:13px;font-weight:600;color:var(--gray-dk);flex:1}
+.pm-store-price{font-size:15px;font-weight:700;color:var(--green-dk)}
+.pm-cheapest-tag{font-size:10px;background:var(--green);color:#fff;padding:1px 7px;border-radius:100px;font-weight:700;}
+.pm-divider{text-align:center;font-size:11px;color:var(--gray);margin:8px 0;position:relative;}
+.pm-divider::before,.pm-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+.pm-divider::before{left:0}.pm-divider::after{right:0}
+/* Price chips en lista */
+.lp-price-sources{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.ps-chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;border-radius:100px;padding:2px 8px;border:1px solid;cursor:pointer;transition:opacity .15s;}
+.ps-chip:hover{opacity:.75}
+
 /* ═══ RESPONSIVE ═══ */
 @media(min-width:480px){
   #productGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
@@ -785,7 +816,63 @@ header{
   body{max-width:900px;margin:0 auto;box-shadow:var(--shadow-lg)}
   header,#cartBar{max-width:900px;margin-left:auto;margin-right:auto;left:0;right:0}
   #productGrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  /* En desktop la list page cubre todo pero el contenido queda centrado */
+  .lp-header{padding:0 calc(50vw - 430px + 16px)}
+  .lp-tabs{padding:0 calc(50vw - 430px)}
+  .lp-shop-progress{padding:10px calc(50vw - 430px + 16px)}
+  #lpItems .lp-item{max-width:860px;margin:0 auto;padding:12px calc(50vw - 430px + 16px)}
+  #lpItems .lp-section-hdr{max-width:860px;margin:0 auto;padding:8px calc(50vw - 430px + 16px) 4px}
+  .lp-total-bar{padding:10px calc(50vw - 430px + 16px)}
+  .lp-footer{padding:10px calc(50vw - 430px + 14px)}
 }
+
+/* ════════════════════════════════════
+   WIZARD — Creación guiada de lista
+════════════════════════════════════ */
+#wizard{position:fixed;inset:0;z-index:600;background:#fff;display:none;flex-direction:column;animation:wzIn .3s cubic-bezier(.4,0,.2,1);}
+#wizard.open{display:flex}
+@keyframes wzIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.wz-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.wz-skip{background:none;border:none;color:var(--gray);font-size:13px;cursor:pointer;padding:6px 10px;border-radius:8px;transition:background .15s;}
+.wz-skip:hover{background:var(--gray-lt)}
+.wz-dots{display:flex;gap:7px;align-items:center}
+.wz-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s;}
+.wz-dot.active{background:var(--green);transform:scale(1.4)}
+.wz-dot.done{background:var(--green);opacity:.4}
+.wz-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:28px 24px 16px;max-width:480px;margin:0 auto;width:100%;}
+.wz-icon{font-size:52px;margin-bottom:14px;line-height:1}
+.wz-title{font-size:22px;font-weight:700;color:var(--gray-dk);text-align:center;margin-bottom:8px}
+.wz-subtitle{font-size:14px;color:var(--gray);text-align:center;line-height:1.6;margin-bottom:24px}
+.wz-input{width:100%;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);font-size:16px;color:var(--gray-dk);outline:none;transition:border-color .2s;background:#fff;}
+.wz-input:focus{border-color:var(--green)}
+.wz-input-wrap{position:relative;width:100%;margin-bottom:14px}
+.wz-input-prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;font-weight:600;color:var(--gray);pointer-events:none;}
+.wz-input.with-prefix{padding-left:30px}
+.wz-suggestions{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:20px}
+.wz-sug{padding:7px 14px;border-radius:100px;border:1.5px solid var(--border);background:#fff;font-size:13px;color:var(--gray-dk);cursor:pointer;transition:all .15s;}
+.wz-sug:hover,.wz-sug.sel{background:var(--green-lt);border-color:var(--green);color:var(--green-dk);font-weight:600}
+.wz-stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:20px}
+.wz-store{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-sm);border:2px solid var(--border);background:#fff;cursor:pointer;transition:all .18s;}
+.wz-store:hover{background:var(--gray-lt)}
+.wz-store.sel{font-weight:600}
+.wz-store-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.wz-store-name{font-size:13px;font-weight:500;color:var(--gray-dk)}
+.wz-store.sel .wz-store-name{font-weight:700}
+.wz-store-check{margin-left:auto;font-size:14px;display:none;color:var(--green)}
+.wz-store.sel .wz-store-check{display:block}
+.wz-store-none{grid-column:1/-1;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:var(--radius-sm);border:2px dashed var(--border);background:#fff;cursor:pointer;font-size:13px;color:var(--gray);transition:all .18s;}
+.wz-store-none:hover,.wz-store-none.sel{background:var(--gray-lt);border-color:var(--gray)}
+.wz-summary{width:100%;background:var(--gray-lt);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px;}
+.wz-sum-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.wz-sum-row:last-child{border-bottom:none;padding-bottom:0}
+.wz-sum-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.wz-sum-label{font-size:12px;color:var(--gray);flex:1}
+.wz-sum-value{font-size:14px;font-weight:700;color:var(--gray-dk);text-align:right;max-width:60%}
+.wz-footer{padding:12px 24px 24px;border-top:1px solid var(--border);display:flex;gap:10px;max-width:480px;margin:0 auto;width:100%;flex-shrink:0;}
+.wz-btn-back{padding:13px 20px;border-radius:var(--radius-sm);background:var(--gray-lt);color:var(--gray-dk);border:none;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;}
+.wz-btn-back:hover{background:#e7e5e4}
+.wz-btn-next{flex:1;padding:13px;border-radius:var(--radius-sm);background:var(--green);color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s;}
+.wz-btn-next:hover{background:var(--green-dk)}
 
 /* ── Animations ── */
 @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -797,11 +884,283 @@ header{
 
 <!-- ── Header ── -->
 <header>
-  <div class="hdr-title">🛒 Lista de Víveres</div>
+  <div class="hdr-title">🛒 Víveres</div>
+  <!-- Lista activa — toca para cambiar -->
+  <button class="hdr-list-btn" id="hdrListBtn" onclick="openListSwitcher()">
+    <span id="hdrListName">Mi Lista</span>
+    <span class="hdr-list-arr">▾</span>
+  </button>
   <button class="cart-pill" onclick="openListPage()">
     🛍 <span class="badge" id="hdrCount">0</span>
   </button>
 </header>
+
+<!-- ── Search ── -->
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="searchInput" placeholder="Buscar producto..." autocomplete="off" oninput="onSearch(this.value)">
+    <button id="clearSearch" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<!-- ── Indicador de lista activa (debajo del search) ── -->
+<div class="active-list-bar" id="activeListBar">
+  <span>📋 Agregando a: <strong id="activeListBarName">Mi Lista</strong></span>
+</div>
+
+<!-- ── Categories grid ── -->
+<div class="cats-section" id="catsSection">
+  <div class="cats-bar" id="catsBar" style="display:none;">
+    <div class="cats-active-pill" id="catsActivePill">
+      <span class="pa-emoji" id="catsActiveEmoji"></span>
+      <span id="catsActiveLabel"></span>
+    </div>
+    <div class="cats-toggle" id="catsToggleBtn" onclick="toggleCats()">
+      <span>Categorías</span><span class="arr" id="catsArr">▼</span>
+    </div>
+  </div>
+  <div class="cats-grid-wrap open" id="catsGridWrap">
+    <div class="cats-grid" id="catsGrid"></div>
+  </div>
+</div>
+
+<!-- ── Products ── -->
+<div id="productWrap">
+  <div class="section-title" id="sectionTitle">Todos los productos</div>
+  <div id="productGrid"></div>
+  <div id="noResults">
+    <div style="font-size:48px">🤔</div>
+    <p>No encontramos <strong id="searchTerm"></strong></p>
+    <button class="add-custom-main" onclick="openModal()">+ Agregar como personalizado</button>
+  </div>
+</div>
+
+<!-- ── FAB ── -->
+<button class="fab-custom" onclick="openModal()" title="Agregar producto personalizado">＋</button>
+
+<!-- ── Cart bottom bar ── -->
+<div id="cartBar" onclick="openListPage()">
+  <div class="cbar-left">
+    <span class="cbar-count" id="barCount">0</span>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#fff" id="barListName">Mi Lista</div>
+      <div class="cbar-label" id="barItems">—</div>
+    </div>
+  </div>
+  <div class="cbar-right">Ver lista →</div>
+</div>
+
+</div><!-- #app -->
+
+<div id="overlay" onclick="closeAll()"></div>
+
+<!-- ════════════════════════════════════
+     CAMBIADOR DE LISTAS — bottom sheet
+════════════════════════════════════ -->
+<div id="listSwitcher" class="ls-sheet">
+  <div class="ls-drag"></div>
+  <div class="ls-header">
+    <span class="ls-title">Mis Listas</span>
+    <button class="ls-close" onclick="closeListSwitcher()">✕</button>
+  </div>
+  <div id="lsItems" class="ls-items"></div>
+  <div class="ls-footer">
+    <button class="ls-add-btn" onclick="addListFromSwitcher()">＋ Nueva lista</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PÁGINA DE LISTA — desliza desde la derecha
+════════════════════════════════════ -->
+<div id="listPage">
+
+  <!-- Header simplificado -->
+  <div class="lp-header">
+    <button class="lp-back" onclick="closeListPage()">← Volver</button>
+    <div class="lp-title">
+      <span class="lp-list-name" id="lpListName" onclick="openListSwitcher()">Mi Lista</span>
+      <span class="lp-list-arr" onclick="openListSwitcher()">▾</span>
+    </div>
+    <div class="lp-hdr-btns">
+      <button class="lp-hdr-btn" onclick="shareList()" title="Compartir">📤</button>
+    </div>
+  </div>
+
+  <!-- Tabs Lista / Historial -->
+  <div class="lp-tabs">
+    <div class="lp-tab active" id="tabList" onclick="switchLpTab('list',this)">📋 Lista</div>
+    <div class="lp-tab" id="tabHistory" onclick="switchLpTab('history',this)">🕐 Historial</div>
+  </div>
+
+  <!-- Barra de progreso (modo compra) -->
+  <div class="lp-shop-progress" id="lpShopProgress" style="display:none">
+    <div class="lp-prog-meta">
+      <span class="lp-prog-count" id="lpProgCount">0 de 0 comprados</span>
+      <span class="lp-prog-pct" id="lpProgPct">0%</span>
+    </div>
+    <div class="lp-prog-bar"><div class="lp-prog-fill" id="lpProgFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Barra de orden (solo en modo lista normal) -->
+  <div class="lp-sort-bar" id="lpSortBar" style="display:none">
+    <span class="lp-sort-count" id="lpSortCount"></span>
+    <button class="lp-sort-btn" id="lpSortBtn" onclick="toggleSort()">
+      <span id="lpSortIcon">↕</span>
+      <span id="lpSortText">A–Z</span>
+    </button>
+  </div>
+
+  <!-- Contenido scrollable -->
+  <div id="lpItems"></div>
+
+  <!-- Total + presupuesto -->
+  <div class="lp-total-bar" id="lpTotalBar" style="display:none">
+    <div class="lp-total-row">
+      <span class="lp-total-label">Total estimado</span>
+      <span class="lp-total-amount" id="lpTotalAmount">—</span>
+    </div>
+    <div class="lp-budget-row">
+      <span class="lp-budget-label">Presupuesto:</span>
+      <div class="lp-budget-wrap">
+        <span style="font-size:11px;color:var(--gray);font-weight:600">₡</span>
+        <input type="number" class="lp-budget-input" id="lpBudgetInput" placeholder="0" oninput="onBudgetChange()">
+      </div>
+      <button class="lp-prices-btn" onclick="fetchAllPrices()">🔍 Ver precios</button>
+    </div>
+    <div class="lp-budget-bar"><div class="lp-budget-fill" id="lpBudgetFill" style="width:0%"></div></div>
+    <div class="lp-budget-over" id="lpBudgetOver" style="display:none">⚠ Superaste el presupuesto</div>
+  </div>
+
+  <!-- Footer lista -->
+  <div class="lp-footer" id="lpFooterList">
+    <button class="lp-btn-primary" id="lpBtnShop" onclick="startShopping()">🛒 Ir de compras</button>
+    <button class="lp-btn-danger" onclick="clearCart()">🗑</button>
+  </div>
+
+  <!-- Footer modo compra -->
+  <div class="lp-footer" id="lpFooterShop" style="display:none">
+    <button class="lp-btn-sec" onclick="exitShopping()">← Editar lista</button>
+    <button class="lp-btn-primary" id="lpBtnFinish" onclick="finishShopping()" style="display:none">🎉 Finalizar</button>
+    <button class="lp-btn-sec" onclick="uncheckAll()">↺</button>
+  </div>
+</div>
+
+<!-- Modal precio con comparador de tiendas -->
+<div id="priceModal">
+  <div class="pm-box">
+    <div class="pm-title" id="pmTitle">Precio</div>
+    <div class="pm-stores" id="pmStores"></div>
+    <div class="pm-divider">O ingresá manualmente</div>
+    <div class="pm-row">
+      <span style="font-size:18px;font-weight:600;color:var(--gray)">₡</span>
+      <input type="number" class="pm-input" id="pmInput" placeholder="precio">
+      <button class="pm-save" onclick="savePriceModal()">✓</button>
+    </div>
+    <button class="pm-skip" onclick="closePriceModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal nueva lista -->
+<div id="newListModal" style="position:fixed;inset:0;z-index:500;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)">
+  <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:900px;padding:20px 20px 36px">
+    <div style="font-size:16px;font-weight:700;color:var(--gray-dk);margin-bottom:14px">📋 Nueva lista</div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="newListInput" placeholder="Ej: Lista del Más x Menos" maxlength="40"
+        style="flex:1;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;outline:none;color:var(--gray-dk)"
+        onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'"
+        onkeydown="if(event.key==='Enter')confirmNewList()">
+      <button onclick="confirmNewList()" style="padding:12px 20px;border-radius:var(--radius-sm);background:var(--green);color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer">Crear</button>
+    </div>
+    <button onclick="closeNewListModal()" style="width:100%;margin-top:10px;padding:10px;border:none;background:none;color:var(--gray);font-size:14px;cursor:pointer">Cancelar</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     WIZARD — Guía de creación de lista
+════════════════════════════════════ -->
+<div id="wizard">
+
+  <!-- Header: dots + skip -->
+  <div class="wz-header">
+    <div class="wz-dots">
+      <div class="wz-dot active" id="wdot0"></div>
+      <div class="wz-dot" id="wdot1"></div>
+      <div class="wz-dot" id="wdot2"></div>
+    </div>
+    <span id="wzStepLabel" style="font-size:12px;color:var(--gray)">Paso 1 de 3</span>
+    <button class="wz-skip" onclick="skipWizard()">Saltar →</button>
+  </div>
+
+  <!-- Paso 1: Nombre -->
+  <div class="wz-body" id="wzStep0">
+    <div class="wz-icon">🛒</div>
+    <div class="wz-title">¿Cómo llamás tu lista?</div>
+    <div class="wz-subtitle">Ponele un nombre que te ayude a identificar dónde o para qué vas a comprar.</div>
+    <input class="wz-input" id="wzName" type="text" placeholder="Ej: Lista del Más x Menos" maxlength="40"
+      onkeydown="if(event.key==='Enter')wzNext()">
+    <div class="wz-suggestions" id="wzSuggestions">
+      <div class="wz-sug" onclick="wzPickSug(this,'Compra semanal')">Compra semanal</div>
+      <div class="wz-sug" onclick="wzPickSug(this,'Walmart')">Walmart</div>
+      <div class="wz-sug" onclick="wzPickSug(this,'MaxiPalí')">MaxiPalí</div>
+      <div class="wz-sug" onclick="wzPickSug(this,'AutoMercado')">AutoMercado</div>
+      <div class="wz-sug" onclick="wzPickSug(this,'MasxMenos')">MasxMenos</div>
+      <div class="wz-sug" onclick="wzPickSug(this,'Pricemart')">Pricemart</div>
+      <div class="wz-sug" onclick="wzPickSug(this,'Lista del mes')">Lista del mes</div>
+    </div>
+  </div>
+
+  <!-- Paso 2: Presupuesto -->
+  <div class="wz-body" id="wzStep1" style="display:none">
+    <div class="wz-icon">💰</div>
+    <div class="wz-title">¿Cuánto querés gastar?</div>
+    <div class="wz-subtitle">Definí un presupuesto y te avisamos si lo vas a superar. Podés cambiarlo en cualquier momento.</div>
+    <div class="wz-input-wrap">
+      <span class="wz-input-prefix">₡</span>
+      <input class="wz-input with-prefix" id="wzBudget" type="number" placeholder="50,000"
+        onkeydown="if(event.key==='Enter')wzNext()">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:20px">
+      <div class="wz-sug" onclick="wzPickBudget(this,20000)">₡20,000</div>
+      <div class="wz-sug" onclick="wzPickBudget(this,50000)">₡50,000</div>
+      <div class="wz-sug" onclick="wzPickBudget(this,75000)">₡75,000</div>
+      <div class="wz-sug" onclick="wzPickBudget(this,100000)">₡100,000</div>
+      <div class="wz-sug" onclick="wzPickBudget(this,150000)">₡150,000</div>
+    </div>
+  </div>
+
+  <!-- Paso 3: Resumen y listo -->
+  <div class="wz-body" id="wzStep2" style="display:none">
+    <div class="wz-icon">✅</div>
+    <div class="wz-title">¡Tu lista está lista!</div>
+    <div class="wz-subtitle">Revisá los detalles y empezá a agregar productos.</div>
+    <div class="wz-summary">
+      <div class="wz-sum-row">
+        <span class="wz-sum-icon">📋</span>
+        <span class="wz-sum-label">Nombre de la lista</span>
+        <span class="wz-sum-value" id="wzSumName">—</span>
+      </div>
+      <div class="wz-sum-row">
+        <span class="wz-sum-icon">💰</span>
+        <span class="wz-sum-label">Presupuesto</span>
+        <span class="wz-sum-value" id="wzSumBudget">Sin definir</span>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--gray);text-align:center;line-height:1.6">
+      Podés editar estos datos en cualquier momento desde la lista.
+    </div>
+  </div>
+
+  <!-- Footer con navegación -->
+  <div class="wz-footer">
+    <button class="wz-btn-back" id="wzBtnBack" onclick="wzBack()" style="display:none">← Atrás</button>
+    <button class="wz-btn-next" id="wzBtnNext" onclick="wzNext()">Siguiente →</button>
+  </div>
+
+</div>
+
+<div class="scraper-toast" id="scraperToast"></div>
+
 
 <!-- ── Search ── -->
 <div class="search-wrap">
@@ -856,145 +1215,6 @@ header{
   <div class="cbar-right">Ver lista →</div>
 </div>
 
-</div><!-- #app -->
-
-<!-- ── Overlay ── -->
-<div id="overlay" onclick="closeAll()"></div>
-
-<!-- ════════════════════════════════════
-     PÁGINA DE LISTA — desliza desde la derecha
-════════════════════════════════════ -->
-<div id="listPage">
-
-  <!-- Header -->
-  <div class="lp-header">
-    <button class="lp-back" onclick="closeListPage()">← Volver</button>
-    <div class="lp-title">
-      <select class="lp-list-select" id="lpListSelect" onchange="switchListFromSelect(this.value)"></select>
-    </div>
-    <div class="lp-hdr-btns">
-      <button class="lp-hdr-btn" onclick="addList()" title="Nueva lista">＋</button>
-      <button class="lp-hdr-btn" onclick="shareList()" title="Compartir">📤</button>
-    </div>
-  </div>
-
-  <!-- Tabs Lista / Historial -->
-  <div class="lp-tabs">
-    <div class="lp-tab active" id="tabList" onclick="switchLpTab('list',this)">📋 Lista</div>
-    <div class="lp-tab" id="tabHistory" onclick="switchLpTab('history',this)">🕐 Historial</div>
-  </div>
-
-  <!-- Barra de progreso (modo compra) -->
-  <div class="lp-shop-progress" id="lpShopProgress" style="display:none">
-    <div class="lp-prog-meta">
-      <span class="lp-prog-count" id="lpProgCount">0 de 0 comprados</span>
-      <span class="lp-prog-pct" id="lpProgPct">0%</span>
-    </div>
-    <div class="lp-prog-bar"><div class="lp-prog-fill" id="lpProgFill" style="width:0%"></div></div>
-  </div>
-
-  <!-- Contenido scrollable -->
-  <div id="lpItems"></div>
-
-  <!-- Total + presupuesto (solo modo lista normal) -->
-  <div class="lp-total-bar" id="lpTotalBar" style="display:none">
-    <div class="lp-total-row">
-      <span class="lp-total-label">Total estimado</span>
-      <span class="lp-total-amount" id="lpTotalAmount">—</span>
-    </div>
-    <div class="lp-budget-row">
-      <span class="lp-budget-label">Presupuesto:</span>
-      <div class="lp-budget-wrap">
-        <span style="font-size:11px;color:var(--gray);font-weight:600">₡</span>
-        <input type="number" class="lp-budget-input" id="lpBudgetInput" placeholder="0" oninput="onBudgetChange()">
-      </div>
-      <button class="lp-hdr-btn" style="background:var(--teal);color:#fff;font-size:12px;width:auto;padding:0 10px;" onclick="fetchAllPrices()" title="Buscar todos los precios en Walmart CR">🔍 Precios</button>
-    </div>
-    <div class="lp-budget-bar"><div class="lp-budget-fill" id="lpBudgetFill" style="width:0%"></div></div>
-    <div class="lp-budget-over" id="lpBudgetOver" style="display:none">⚠ Superaste el presupuesto</div>
-  </div>
-
-  <!-- Footer — modo lista -->
-  <div class="lp-footer" id="lpFooterList">
-    <button class="lp-btn-primary" id="lpBtnShop" onclick="startShopping()">🛒 Ir de compras</button>
-    <button class="lp-btn-danger" onclick="clearCart()">🗑</button>
-  </div>
-
-  <!-- Footer — modo compra -->
-  <div class="lp-footer" id="lpFooterShop" style="display:none">
-    <button class="lp-btn-sec" onclick="exitShopping()">← Editar lista</button>
-    <button class="lp-btn-primary" id="lpBtnFinish" onclick="finishShopping()" style="display:none">🎉 Finalizar</button>
-    <button class="lp-btn-sec" onclick="uncheckAll()" title="Desmarcar todo">↺</button>
-  </div>
-
-</div>
-
-<!-- Modal para editar precio -->
-<div id="priceModal">
-  <div class="pm-box">
-    <div class="pm-title" id="pmTitle">Precio por unidad</div>
-    <div class="pm-row">
-      <span style="font-size:18px;font-weight:600;color:var(--gray)">₡</span>
-      <input type="number" class="pm-input" id="pmInput" placeholder="0">
-      <button class="pm-save" onclick="savePriceModal()">Guardar</button>
-    </div>
-    <button class="pm-skip" onclick="closePriceModal()">Cancelar</button>
-  </div>
-</div>
-
-<!-- Toast notificaciones -->
-<div class="scraper-toast" id="scraperToast"></div>
-
-
-<!-- ── Add Custom Modal ── -->
-<div id="modal">
-  <div id="overlay2" style="position:fixed;inset:0;z-index:-1" onclick="closeModal()"></div>
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>✏️ Agregar producto</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Nombre del producto</label>
-        <input type="text" id="customName" placeholder="Ej: Salsa teriyaki" maxlength="40">
-      </div>
-      <div class="field">
-        <label>Unidad</label>
-        <select id="customUnit">
-          <option value="ud">Unidad (ud)</option>
-          <option value="kg">Kilogramo (kg)</option>
-          <option value="lt">Litro (lt)</option>
-          <option value="paq">Paquete (paq)</option>
-          <option value="caja">Caja</option>
-          <option value="atado">Atado</option>
-          <option value="docena">Docena</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Categoría</label>
-        <select id="customCat">
-          <option value="otros">Otros</option>
-          <option value="granos">Granos y Legumbres</option>
-          <option value="lacteos">Lácteos y Huevos</option>
-          <option value="carnes">Carnes y Pescados</option>
-          <option value="frutas">Frutas</option>
-          <option value="verduras">Verduras</option>
-          <option value="panaderia">Panadería</option>
-          <option value="abarrotes">Abarrotes</option>
-          <option value="bebidas">Bebidas</option>
-          <option value="limpieza">Limpieza del Hogar</option>
-          <option value="higiene">Higiene Personal</option>
-          <option value="snacks">Snacks y Dulces</option>
-          <option value="congelados">Congelados</option>
-          <option value="mascotas">Mascotas</option>
-          <option value="bebes">Bebés</option>
-        </select>
-      </div>
-      <button class="btn-add-custom" onclick="addCustomProduct()">Agregar a la lista</button>
-    </div>
-  </div>
-</div>
 
 <script>
 /* ══════════════════════════════════════
@@ -1413,138 +1633,375 @@ const PRODUCTS_BASE = [
 /* ══════════════════════════════════════
    STATE
 ══════════════════════════════════════ */
-const STORAGE_KEY='viv3';
+const SK='viv4';
 let state=loadState();
 let currentCat='todos',searchQ='',checked={},shoppingMode=false,lpTab='list';
 let fetchQueue=[],fetchBusy=false,catsOpenState=true;
-let pmProductId=null; // para el modal de precio
+let pmProductId=null,pmFetchResults={};
+let sortAZ=false;  // false = orden agregado, true = A-Z
 
-function defaultList(name='Lista 1'){return{id:'list-'+Date.now(),name,cart:{},prices:{},budget:null};}
+function defaultList(name){return{id:'L'+Date.now(),name:name||'Lista '+(state.lists.length+1),cart:{},prices:{},budget:null};}
 function loadState(){
-  try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(s&&s.lists&&s.lists.length)return s;}catch(e){}
-  const l=defaultList();return{lists:[l],activeId:l.id,history:[],priceCache:{}};
+  try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s?.lists?.length)return s;}catch(e){}
+  const l={id:'L0',name:'Mi Lista',cart:{},prices:{},budget:null};
+  return{lists:[l],activeId:'L0',history:[],priceCache:{}};
 }
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
-function activeList(){return state.lists.find(l=>l.id===state.activeId)||state.lists[0];}
-function cart(){return activeList().cart;}
-function prices(){return activeList().prices;}
-function budget(){return activeList().budget;}
+function saveState(){localStorage.setItem(SK,JSON.stringify(state));}
+function AL(){return state.lists.find(l=>l.id===state.activeId)||state.lists[0];}
+function cart(){return AL().cart;}
+function prices(){return AL().prices;}
 
 let products=(function(){
-  try{const s=JSON.parse(localStorage.getItem('viv_products')||'null');if(s&&s.length)return s;}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem('viv_products')||'null');if(s?.length)return s;}catch(e){}
   return[...PRODUCTS_BASE];
 })();
 let nextId=products.reduce((mx,p)=>Math.max(mx,p.id),999)+1;
 function saveProducts(){localStorage.setItem('viv_products',JSON.stringify(products));}
 
-/* Migración */
-(function(){try{const o=localStorage.getItem('viv_cart');if(o){const c=JSON.parse(o);if(Object.keys(c).length&&!Object.keys(cart()).length){activeList().cart=c;saveState();}}}catch(e){}})();
+// Migrar datos anteriores
+(function(){try{const o=localStorage.getItem('viv_cart');if(o){const c=JSON.parse(o);if(Object.keys(c).length&&!Object.keys(cart()).length){AL().cart=c;saveState();}}}catch(e){}})();
+
+/* ══════════════════════════════════════
+   FUENTES DE PRECIOS — múltiples supermercados CR
+══════════════════════════════════════ */
+const PRICE_SOURCES=[
+  {id:'walmart',   name:'Walmart',     color:'#0071ce', dot:'#0071ce',
+   url:t=>`https://www.walmart.co.cr/busca?ft=${encodeURIComponent(t)}`},
+  {id:'maxipali',  name:'MaxiPalí',    color:'#f4a900', dot:'#f4a900',
+   url:t=>`https://www.maxipali.co.cr/busca?ft=${encodeURIComponent(t)}`},
+  {id:'automercado',name:'AutoMercado',color:'#1a7a4a', dot:'#1a7a4a',
+   url:t=>`https://automercado.cr/buscar?algolia=${encodeURIComponent(t)}`},
+  {id:'masxmenos', name:'MasxMenos',   color:'#e31837', dot:'#e31837',
+   url:t=>`https://www.masxmenos.cr/busca?ft=${encodeURIComponent(t)}`},
+];
+const JINA='https://r.jina.ai/';
+const PRICE_TTL=24*60*60*1000;
 
 /* ══════════════════════════════════════
    HELPERS
 ══════════════════════════════════════ */
-function normalize(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function fmtPrice(n){return n!=null?'₡\u00a0'+Math.round(n).toLocaleString('es-CR'):'';}
-function fmtDate(ts){return new Date(ts).toLocaleDateString('es-CR',{day:'2-digit',month:'short',year:'numeric'});}
+function nrm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function fmtP(n){return n!=null?'₡\u00a0'+Math.round(n).toLocaleString('es-CR'):'';}
+function fmtD(ts){return new Date(ts).toLocaleDateString('es-CR',{day:'2-digit',month:'short',year:'numeric'});}
 
 /* ══════════════════════════════════════
    RENDER — Categorías
 ══════════════════════════════════════ */
 function renderCats(){
-  const grid=document.getElementById('catsGrid'),bar=document.getElementById('catsBar');
-  const activeCat=CATS.find(c=>c.id===currentCat);
+  const grid=document.getElementById('catsGrid'),bar=document.getElementById('catsBar'),ac=CATS.find(c=>c.id===currentCat);
   grid.innerHTML=CATS.map(c=>`<div class="cat-item${currentCat===c.id?' active':''}" onclick="selectCat('${c.id}')"><span class="cat-emoji">${c.emoji}</span><span class="cat-label">${c.label}</span></div>`).join('');
-  if(currentCat!=='todos'){bar.style.display='flex';document.getElementById('catsActiveEmoji').textContent=activeCat?.emoji||'';document.getElementById('catsActiveLabel').textContent=activeCat?.label||'';}
+  if(currentCat!=='todos'){bar.style.display='flex';document.getElementById('catsActiveEmoji').textContent=ac?.emoji||'';document.getElementById('catsActiveLabel').textContent=ac?.label||'';}
   else bar.style.display='none';
 }
 function toggleCats(){
   catsOpenState=!catsOpenState;
   document.getElementById('catsGridWrap').classList.toggle('open',catsOpenState);
   document.getElementById('catsToggleBtn')?.classList.toggle('open',catsOpenState);
-  const arr=document.getElementById('catsArr');if(arr)arr.textContent=catsOpenState?'▼':'▲';
+  const a=document.getElementById('catsArr');if(a)a.textContent=catsOpenState?'▼':'▲';
 }
 
 /* ══════════════════════════════════════
-   RENDER — Productos (grid principal)
+   RENDER — Productos
 ══════════════════════════════════════ */
 function getFiltered(){
   let list=products;
   if(currentCat!=='todos')list=list.filter(p=>p.cat===currentCat);
-  if(searchQ){const q=normalize(searchQ);list=list.filter(p=>normalize(p.name).includes(q));}
+  if(searchQ){const q=nrm(searchQ);list=list.filter(p=>nrm(p.name).includes(q));}
   return list;
 }
 function renderProducts(){
   const filtered=getFiltered(),grid=document.getElementById('productGrid'),noRes=document.getElementById('noResults'),title=document.getElementById('sectionTitle');
-  const catLabel=CATS.find(c=>c.id===currentCat)?.label||'Todos';
-  title.textContent=searchQ?`Resultados para "${searchQ}"`:currentCat==='todos'?'Todos los productos':catLabel;
+  title.textContent=searchQ?`Resultados para "${searchQ}"`:currentCat==='todos'?'Todos los productos':(CATS.find(c=>c.id===currentCat)?.label||'');
   if(!filtered.length){grid.innerHTML='';noRes.classList.add('visible');document.getElementById('searchTerm').textContent=`"${searchQ||''}"`;return;}
   noRes.classList.remove('visible');
   const c=cart();
   grid.innerHTML=filtered.map(p=>{
-    const qty=c[p.id]||0,inCart=qty>0;
-    return`<div class="p-card${inCart?' in-cart':''}" id="card-${p.id}">
+    const qty=c[p.id]||0,ic=qty>0;
+    return`<div class="p-card${ic?' in-cart':''}" id="card-${p.id}">
       <div class="p-emoji">${p.emoji}</div><div class="p-name">${p.name}</div>
       <div class="p-unit">${p.unit}${p.custom?'&nbsp;<span class="custom-badge">personalizado</span>':''}</div>
-      ${inCart?`<div class="qty-ctrl"><button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button><div class="qty-num">${qty}</div><button class="qty-btn" onclick="changeQty(${p.id},1)">+</button></div>`:`<button class="add-btn" onclick="addToCart(${p.id})">+ Agregar</button>`}
+      ${ic?`<div class="qty-ctrl"><button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button><div class="qty-num">${qty}</div><button class="qty-btn" onclick="changeQty(${p.id},1)">+</button></div>`:`<button class="add-btn" onclick="addToCart(${p.id})">+ Agregar</button>`}
     </div>`;
   }).join('');
 }
 
 /* ══════════════════════════════════════
-   RENDER — Página de lista
+   RENDER GLOBAL + CONTADORES
 ══════════════════════════════════════ */
+function renderAll(){renderCats();renderProducts();updateHdrList();updateCounters();}
+
+function updateHdrList(){
+  const name=AL().name;
+  const hb=document.getElementById('hdrListName');if(hb)hb.textContent=name;
+  const ab=document.getElementById('activeListBar');
+  const abn=document.getElementById('activeListBarName');
+  const bn=document.getElementById('barListName');
+  const c=cart(),count=Object.keys(c).filter(id=>c[id]>0).length;
+  if(ab)ab.style.display=state.lists.length>1?'block':'none';
+  if(abn)abn.textContent=name;
+  if(bn)bn.textContent=name;
+}
+
+function updateCounters(){
+  const c=cart(),keys=Object.keys(c).filter(id=>c[id]>0),total=keys.length;
+  const doneN=shoppingMode?Object.keys(checked).filter(id=>checked[id]&&c[id]>0).length:0;
+  document.getElementById('hdrCount').textContent=total;
+  const doneBadge=document.querySelector('.cart-pill .done-badge');
+  if(shoppingMode&&total>0){if(!doneBadge){const b=document.createElement('span');b.className='done-badge';b.textContent=`${doneN}/${total}`;document.querySelector('.cart-pill').appendChild(b);}else doneBadge.textContent=`${doneN}/${total}`;}
+  else if(doneBadge)doneBadge.remove();
+  const bar=document.getElementById('cartBar'),barCount=document.getElementById('barCount'),barItems=document.getElementById('barItems');
+  if(total>0){
+    bar.classList.add('visible');barCount.textContent=shoppingMode?`${doneN}/${total}`:total;
+    const names=keys.slice(0,2).map(id=>{const p=products.find(x=>x.id==id);return p?p.name:'';}).filter(Boolean);
+    barItems.textContent=shoppingMode?`${doneN} comprado${doneN!==1?'s':''} · abrir`:names.join(', ')+(total>2?'…':'');
+    bar.style.background=shoppingMode&&doneN===total&&total>0?'var(--teal)':'var(--green)';
+  }else bar.classList.remove('visible');
+}
+
+/* ══════════════════════════════════════
+   LIST SWITCHER
+══════════════════════════════════════ */
+function openListSwitcher(){
+  renderListSwitcher();
+  document.getElementById('listSwitcher').classList.add('open');
+  document.getElementById('overlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeListSwitcher(){
+  document.getElementById('listSwitcher').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function renderListSwitcher(){
+  const el=document.getElementById('lsItems');
+  el.innerHTML=state.lists.map(l=>{
+    const c=l.cart,count=Object.keys(c).filter(id=>c[id]>0).length;
+    const p=l.prices,total=Object.keys(c).filter(id=>c[id]>0).reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
+    const isActive=l.id===state.activeId;
+    return`<div class="ls-item${isActive?' active':''}" onclick="switchToList('${l.id}')">
+      <div class="ls-check">${isActive?'✓':''}</div>
+      <div class="ls-info">
+        <input class="ls-name-input" value="${l.name.replace(/"/g,'&quot;')}"
+          onclick="event.stopPropagation()"
+          onblur="renameList('${l.id}',this.value)"
+          onkeydown="if(event.key==='Enter')this.blur()">
+        <div class="ls-meta">${count} producto${count!==1?'s':''}${total>0?' · '+fmtP(total):''}</div>
+      </div>
+      ${!isActive||state.lists.length>1?`<button class="ls-del" onclick="deleteList('${l.id}',event)" title="Eliminar lista">🗑</button>`:''}
+    </div>`;
+  }).join('');
+}
+function switchToList(id){
+  state.activeId=id;shoppingMode=false;checked={};saveState();
+  closeListSwitcher();renderAll();
+  if(document.getElementById('listPage').classList.contains('open'))renderListPage();
+}
+function addListFromSwitcher(){
+  closeListSwitcher();
+  openWizard();
+}
+
+/* ══════════════════════════════════════
+   WIZARD — lógica de 3 pasos
+══════════════════════════════════════ */
+let wzStep=0;
+const WZ_STEPS=3;
+
+function openWizard(isFirst=false){
+  wzStep=0;
+  document.getElementById('wzName').value='';
+  document.getElementById('wzBudget').value='';
+  document.querySelectorAll('.wz-sug').forEach(s=>s.classList.remove('sel'));
+  wzRender();
+  document.getElementById('wizard').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('wzName').focus(),200);
+}
+
+function closeWizard(){
+  document.getElementById('wizard').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function skipWizard(){
+  // Crear lista con lo que haya hasta ahora
+  wzFinish();
+}
+
+function wzRender(){
+  // Mostrar/ocultar pasos
+  for(let i=0;i<WZ_STEPS;i++){
+    const el=document.getElementById('wzStep'+i);
+    if(el) el.style.display=i===wzStep?'flex':'none';
+  }
+  // Dots
+  for(let i=0;i<WZ_STEPS;i++){
+    const d=document.getElementById('wdot'+i);
+    if(!d)continue;
+    d.classList.remove('active','done');
+    if(i===wzStep)d.classList.add('active');
+    else if(i<wzStep)d.classList.add('done');
+  }
+  // Labels
+  document.getElementById('wzStepLabel').textContent=`Paso ${wzStep+1} de ${WZ_STEPS}`;
+  document.getElementById('wzBtnBack').style.display=wzStep>0?'block':'none';
+  const btn=document.getElementById('wzBtnNext');
+  btn.textContent=wzStep===WZ_STEPS-1?'✅ Crear lista':'Siguiente →';
+  // Resumen en paso 3
+  if(wzStep===2) wzFillSummary();
+}
+
+function wzPickSug(el,val){
+  document.getElementById('wzName').value=val;
+  document.querySelectorAll('#wzSuggestions .wz-sug').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function wzPickBudget(el,val){
+  document.getElementById('wzBudget').value=val;
+  document.querySelectorAll('#wzStep1 .wz-sug').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function wzFillSummary(){
+  const name=document.getElementById('wzName').value.trim()||`Lista ${state.lists.length+1}`;
+  const budget=parseFloat(document.getElementById('wzBudget').value)||null;
+  document.getElementById('wzSumName').textContent=name;
+  document.getElementById('wzSumBudget').textContent=budget?fmtP(budget):'Sin definir';
+}
+
+function wzNext(){
+  if(wzStep===WZ_STEPS-1){ wzFinish(); return; }
+  wzStep=Math.min(wzStep+1, WZ_STEPS-1);
+  wzRender();
+  // Focus al input del nuevo paso
+  const inputs={1:'wzBudget'};
+  if(inputs[wzStep]) setTimeout(()=>document.getElementById(inputs[wzStep])?.focus(),100);
+}
+
+function wzBack(){
+  wzStep=Math.max(wzStep-1,0);
+  wzRender();
+}
+
+function wzFinish(){
+  const name=document.getElementById('wzName').value.trim()||`Lista ${state.lists.length+1}`;
+  const budget=parseFloat(document.getElementById('wzBudget').value)||null;
+  const l=defaultList(name);
+  if(budget)l.budget=budget;
+  state.lists.push(l);
+  state.activeId=l.id;
+  saveState();
+  closeWizard();
+  renderAll();
+  showToast(`✅ "${name}" creada — empezá a agregar productos`);
+}
+
+// Primera vez: mostrar wizard automáticamente
+(function firstRun(){
+  if(!localStorage.getItem('viv_seen')&&Object.keys(cart()).length===0){
+    localStorage.setItem('viv_seen','1');
+    setTimeout(()=>openWizard(true),600);
+  }
+})();
+function deleteList(id,evt){
+  evt.stopPropagation();
+  if(state.lists.length<=1){alert('No podés eliminar la única lista.');return;}
+  if(!confirm('¿Eliminar esta lista?'))return;
+  state.lists=state.lists.filter(l=>l.id!==id);
+  if(state.activeId===id)state.activeId=state.lists[0].id;
+  saveState();renderListSwitcher();renderAll();
+}
+function renameList(id,name){
+  const l=state.lists.find(x=>x.id===id);if(l&&name.trim())l.name=name.trim();
+  saveState();updateHdrList();
+}
+
+/* ══════════════════════════════════════
+   PÁGINA DE LISTA
+══════════════════════════════════════ */
+function openListPage(){
+  document.getElementById('lpListName').textContent=AL().name;
+  renderListPage();
+  document.getElementById('listPage').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeListPage(){
+  document.getElementById('listPage').classList.remove('open');
+  document.body.style.overflow='';
+  renderAll();
+}
+function switchLpTab(tab,el){
+  lpTab=tab;
+  document.getElementById('tabList').classList.toggle('active',tab==='list');
+  document.getElementById('tabHistory').classList.toggle('active',tab==='history');
+  renderListPage();
+}
+
 function renderListPage(){
-  // Selector de listas en header
-  const sel=document.getElementById('lpListSelect');
-  sel.innerHTML=state.lists.map(l=>`<option value="${l.id}"${l.id===state.activeId?' selected':''}>${l.name}</option>`).join('');
-
+  document.getElementById('lpListName').textContent=AL().name;
   if(lpTab==='history'){renderHistory();showListUI(false);return;}
-
-  const c=cart(),p=prices(),b=budget();
-  const keys=Object.keys(c).filter(id=>c[id]>0);
-
+  const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);
   if(!keys.length){
     document.getElementById('lpItems').innerHTML=`<div class="lp-empty"><div class="lp-empty-icon">🛒</div><p>Tu lista está vacía.</p><button class="lp-empty-cta" onclick="closeListPage()">← Buscar productos</button></div>`;
-    showListUI(false);
-    document.getElementById('lpBtnShop').disabled=true;
-    return;
+    document.getElementById('lpBtnShop').disabled=true;showListUI(false);return;
   }
   document.getElementById('lpBtnShop').disabled=false;
-
-  if(shoppingMode){renderShoppingItems(keys,c,p);showListUI('shop');return;}
-  renderListItems(keys,c,p);
-  showListUI('list');
-  // Total
+  if(shoppingMode){renderShoppingItems(keys,c,p);showListUI('shop');
+    const sc=document.getElementById('lpSortCount');if(sc)sc.textContent=`${keys.length} producto${keys.length!==1?'s':''}`;
+    const sb=document.getElementById('lpSortBtn');if(sb){sb.classList.toggle('active',sortAZ);document.getElementById('lpSortIcon').textContent=sortAZ?'✓':'↕';document.getElementById('lpSortText').textContent=sortAZ?'A–Z activo':'A–Z';}
+    return;}
+  renderListItems(keys,c,p);showListUI('list');
   const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
-  document.getElementById('lpTotalAmount').textContent=total>0?fmtPrice(total):'(sin precios)';
-  const bi=document.getElementById('lpBudgetInput');if(b&&!bi.value)bi.value=b;
-  updateBudgetBar(total,b);
+  document.getElementById('lpTotalAmount').textContent=total>0?fmtP(total):'(sin precios)';
+  const bi=document.getElementById('lpBudgetInput');if(AL().budget&&!bi.value)bi.value=AL().budget;
+  updateBudgetBar(total,AL().budget);
 }
 
 function showListUI(mode){
-  // mode: false | 'list' | 'shop'
   document.getElementById('lpTotalBar').style.display=(mode==='list')?'flex':'none';
   document.getElementById('lpFooterList').style.display=(mode==='list')?'flex':'none';
   document.getElementById('lpFooterShop').style.display=(mode==='shop')?'flex':'none';
   document.getElementById('lpShopProgress').style.display=(mode==='shop')?'block':'none';
+  // Sort bar: solo visible en modo COMPRA (checkboxes)
+  document.getElementById('lpSortBar').style.display=(mode==='shop')?'flex':'none';
+}
+
+function toggleSort(){
+  sortAZ=!sortAZ;
+  const btn=document.getElementById('lpSortBtn');
+  const icon=document.getElementById('lpSortIcon');
+  const txt=document.getElementById('lpSortText');
+  btn.classList.toggle('active',sortAZ);
+  icon.textContent=sortAZ?'✓':'↕';
+  txt.textContent=sortAZ?'A–Z activo':'A–Z';
+  // Re-render los checkboxes con el nuevo orden
+  const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);
+  renderShoppingItems(keys,c,p);
 }
 
 function renderListItems(keys,c,p){
-  document.getElementById('lpItems').innerHTML=keys.map(id=>{
+  // Aplicar orden A-Z si está activo
+  const sorted=sortAZ
+    ? [...keys].sort((a,b)=>{const pa=products.find(x=>x.id==a),pb=products.find(x=>x.id==b);return(pa?.name||'').localeCompare(pb?.name||'','es');})
+    : keys;
+  document.getElementById('lpItems').innerHTML=sorted.map(id=>{
     const pr=products.find(x=>x.id==id);if(!pr)return'';
-    const pv=p[id],cached=state.priceCache[pr.name],qty=c[id]||1;
-    const priceLabel=pv?fmtPrice(pv):(cached?`≈ ${fmtPrice(cached.price)}`:'+ precio');
-    const chipClass=pv?'lp-price-chip':'lp-price-chip empty';
-    const fetchId='lf-'+id;
+    const qty=c[id]||1,pv=p[id];
+    // Precio: mostrar el más barato encontrado o el manual
+    const srcCache=state.priceCache[pr.name]||{};
+    const srcPrices=Object.entries(srcCache).filter(([,v])=>v?.price!=null).map(([sid,v])=>({sid,price:v.price}));
+    const cheapest=srcPrices.length?srcPrices.reduce((a,b)=>a.price<b.price?a:b):null;
+    const displayPrice=pv||(cheapest?.price)||null;
+    const srcName=cheapest?PRICE_SOURCES.find(s=>s.id===cheapest.sid)?.name:'';
+    const priceHtml=displayPrice
+      ?`<span class="lp-price-tag" onclick="openPriceModal(${id},'${pr.name.replace(/'/g,"\\'")}',${pv||0})">${fmtP(displayPrice*qty)}${srcName&&!pv?` <span style="font-size:10px;opacity:.7">(${srcName})</span>`:''}</span>`
+      :`<span class="lp-no-price" onclick="openPriceModal(${id},'${pr.name.replace(/'/g,"\\'")}',0)">+ agregar precio</span>`;
     return`<div class="lp-item" id="li-${id}">
       <span class="lp-item-emoji">${pr.emoji}</span>
       <div class="lp-item-body">
         <div class="lp-item-name">${pr.name}</div>
-        <div class="lp-item-meta">
-          <span class="lp-item-unit">${qty} ${pr.unit}</span>
-          <span class="${chipClass}" onclick="openPriceModal(${id},'${pr.name.replace(/'/g,"\\'")}',${pv||0})">${priceLabel}</span>
-          <button class="lp-fetch-mini" id="${fetchId}" onclick="queueFetch(${id},'${pr.name.replace(/'/g,"\\'")}',event)" title="Buscar en Walmart CR">${cached?'🔄':'🔍'}</button>
-        </div>
+        <div class="lp-item-sub">${qty} ${pr.unit} · ${priceHtml}</div>
       </div>
       <div class="lp-item-right">
         <div class="lp-qty">
@@ -1559,84 +2016,63 @@ function renderListItems(keys,c,p){
 }
 
 function renderShoppingItems(keys,c,p){
-  const total=keys.length,done=keys.filter(id=>checked[id]).length,pct=total?Math.round(done/total*100):0;
-  const allDone=done===total&&total>0;
+  const total=keys.length,done=keys.filter(id=>checked[id]).length,pct=total?Math.round(done/total*100):0,allDone=done===total&&total>0;
   document.getElementById('lpProgCount').textContent=`${done} de ${total} comprado${done!==1?'s':''}`;
   document.getElementById('lpProgPct').textContent=pct+'%';
   document.getElementById('lpProgFill').style.width=pct+'%';
   document.getElementById('lpBtnFinish').style.display=allDone?'flex':'none';
-
   if(allDone){
-    const totalSpent=keys.reduce((s,id)=>s+(p[id]&&checked[id]?(p[id]*(c[id]||1)):0),0);
-    document.getElementById('lpItems').innerHTML=`<div class="lp-empty"><div class="lp-empty-icon">🎉</div><h3 style="font-size:20px;font-weight:700;color:var(--green-dk)">¡Compra completada!</h3><p>Compraste ${total} productos${totalSpent>0?'<br>Total: <strong>'+fmtPrice(totalSpent)+'</strong>':''}.</p></div>`;
+    const spent=keys.reduce((s,id)=>s+(p[id]&&checked[id]?(p[id]*(c[id]||1)):0),0);
+    document.getElementById('lpItems').innerHTML=`<div class="lp-empty"><div class="lp-empty-icon">🎉</div><h3 style="font-size:20px;font-weight:700;color:var(--green-dk)">¡Compra completada!</h3><p>${total} productos${spent>0?'<br>Total: <strong>'+fmtP(spent)+'</strong>':''}.</p></div>`;
     return;
   }
-  const itemHTML=(id,isDone)=>{
+  const iH=(id,isDone)=>{
     const pr=products.find(x=>x.id==id);if(!pr)return'';
-    const pv=p[id],qty=c[id]||1;
-    const priceTag=pv?`<span style="font-size:12px;color:${isDone?'var(--gray)':'var(--green-dk)'};">${fmtPrice(pv*qty)}</span>`:'';
+    const pv=p[id],qty=c[id]||1,pt=pv?`<span style="font-size:12px;color:${isDone?'var(--gray)':'var(--green-dk)'};">${fmtP(pv*qty)}</span>`:'';
     return`<div class="lp-item${isDone?' done':''}" onclick="toggleCheck(${id})">
       <div class="lp-check">${isDone?'✓':''}</div>
       <span class="lp-item-emoji">${pr.emoji}</span>
-      <div class="lp-item-body">
-        <div class="lp-item-name">${pr.name}</div>
-        <div class="lp-item-meta"><span class="lp-item-unit">${qty} ${pr.unit}</span>${priceTag}</div>
-      </div>
+      <div class="lp-item-body"><div class="lp-item-name">${pr.name}</div><div class="lp-item-meta"><span class="lp-item-unit">${qty} ${pr.unit}</span>${pt}</div></div>
     </div>`;
   };
-  const pending=keys.filter(id=>!checked[id]),bought=keys.filter(id=>checked[id]);
-  let html=pending.map(id=>itemHTML(id,false)).join('');
-  if(bought.length){html+=`<div class="lp-section-hdr">✓ Comprados (${bought.length})</div>`;html+=bought.map(id=>itemHTML(id,true)).join('');}
+  // Separar pendientes y comprados, aplicar sort A-Z si está activo
+  const sortFn=(a,b)=>{const pa=products.find(x=>x.id==a),pb=products.find(x=>x.id==b);return(pa?.name||'').localeCompare(pb?.name||'','es');};
+  const rawPending=keys.filter(id=>!checked[id]);
+  const rawBought =keys.filter(id=> checked[id]);
+  const pending=sortAZ?[...rawPending].sort(sortFn):rawPending;
+  const bought =sortAZ?[...rawBought].sort(sortFn):rawBought;
+  let html=pending.map(id=>iH(id,false)).join('');
+  if(bought.length){html+=`<div class="lp-section-hdr">✓ Comprados (${bought.length})</div>`;html+=bought.map(id=>iH(id,true)).join('');}
   document.getElementById('lpItems').innerHTML=html;
 }
 
 function renderHistory(){
-  const hist=state.history;
-  document.getElementById('lpItems').innerHTML=!hist.length
+  const h=state.history;
+  document.getElementById('lpItems').innerHTML=!h.length
     ?`<div class="lp-empty"><div class="lp-empty-icon">🕐</div><p>No hay listas guardadas.<br>Completá una compra para verla aquí.</p></div>`
-    :hist.slice().reverse().map(h=>`<div class="hist-item"><div class="hist-header"><div class="hist-name">📋 ${h.name}</div><div class="hist-total">${h.total>0?fmtPrice(h.total):h.count+' items'}</div></div><div class="hist-meta">${fmtDate(h.date)} · ${h.count} producto${h.count!==1?'s':''}</div><button class="hist-restore" onclick="restoreHistory('${h.id}')">↩ Cargar esta lista</button></div>`).join('');
+    :h.slice().reverse().map(e=>`<div class="hist-item"><div class="hist-header"><div class="hist-name">📋 ${e.name}</div><div class="hist-total">${e.total>0?fmtP(e.total):e.count+' items'}</div></div><div class="hist-meta">${fmtD(e.date)} · ${e.count} producto${e.count!==1?'s':''}</div><button class="hist-restore" onclick="restoreHistory('${e.id}')">↩ Cargar esta lista</button></div>`).join('');
 }
 
 function updateBudgetBar(total,b){
   const fill=document.getElementById('lpBudgetFill'),msg=document.getElementById('lpBudgetOver');
-  if(!b||b<=0||total<=0){if(fill)fill.style.width='0%';if(msg)msg.style.display='none';return;}
+  if(!b||b<=0||total<=0){if(fill)fill.style.width='0%';if(fill)fill.classList.remove('over');if(msg)msg.style.display='none';return;}
   const pct=Math.min(total/b*100,100),over=total>b;
   if(fill){fill.style.width=pct+'%';fill.classList.toggle('over',over);}
   if(msg)msg.style.display=over?'block':'none';
 }
 function onBudgetChange(){
-  const val=parseFloat(document.getElementById('lpBudgetInput').value)||null;
-  activeList().budget=val;saveState();
+  const v=parseFloat(document.getElementById('lpBudgetInput').value)||null;
+  AL().budget=v;saveState();
   const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);
-  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
-  updateBudgetBar(total,val);
-}
-
-function renderAll(){renderCats();renderProducts();updateCounters();}
-
-function updateCounters(){
-  const c=cart(),keys=Object.keys(c).filter(id=>c[id]>0),total=keys.length;
-  const doneN=shoppingMode?Object.keys(checked).filter(id=>checked[id]&&c[id]>0).length:0;
-  document.getElementById('hdrCount').textContent=total;
-  const doneBadge=document.querySelector('.cart-pill .done-badge');
-  if(shoppingMode&&total>0){if(!doneBadge){const b=document.createElement('span');b.className='done-badge';b.textContent=`${doneN}/${total}`;document.querySelector('.cart-pill').appendChild(b);}else doneBadge.textContent=`${doneN}/${total}`;}
-  else if(doneBadge)doneBadge.remove();
-  const bar=document.getElementById('cartBar'),barCount=document.getElementById('barCount'),barItems=document.getElementById('barItems');
-  if(total>0){
-    bar.classList.add('visible');
-    barCount.textContent=shoppingMode?`${doneN}/${total}`:total;
-    const names=keys.slice(0,2).map(id=>{const p=products.find(x=>x.id==id);return p?p.name:'';}).filter(Boolean);
-    barItems.textContent=shoppingMode?`${doneN} comprado${doneN!==1?'s':''} · abrir`:(names.join(', ')+(total>2?'…':''));
-    bar.style.background=shoppingMode&&doneN===total&&total>0?'var(--teal)':'var(--green)';
-  }else bar.classList.remove('visible');
+  updateBudgetBar(keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0),v);
 }
 
 /* ══════════════════════════════════════
-   ACTIONS — Navegación
+   ACTIONS — Navegación y Cart
 ══════════════════════════════════════ */
 function selectCat(id){
   currentCat=id;searchQ='';document.getElementById('searchInput').value='';document.getElementById('clearSearch').classList.remove('visible');
-  if(id!=='todos'){catsOpenState=false;document.getElementById('catsGridWrap').classList.remove('open');const arr=document.getElementById('catsArr');if(arr)arr.textContent='▲';}
+  if(id!=='todos'){catsOpenState=false;document.getElementById('catsGridWrap').classList.remove('open');const a=document.getElementById('catsArr');if(a)a.textContent='▲';}
   else{catsOpenState=true;document.getElementById('catsGridWrap').classList.add('open');}
   renderAll();
 }
@@ -1650,171 +2086,167 @@ function clearSearch(){
   searchQ='';document.getElementById('searchInput').value='';document.getElementById('clearSearch').classList.remove('visible');
   catsOpenState=true;document.getElementById('catsGridWrap').classList.add('open');currentCat='todos';renderAll();
 }
-
-/* ══════════════════════════════════════
-   ACTIONS — Cart
-══════════════════════════════════════ */
-function addToCart(id){const c=cart();c[id]=(c[id]||0)+1;saveState();renderAll();}
-function changeQty(id,delta){
-  const c=cart(),n=Math.max(0,(c[id]||0)+delta);
-  if(n===0)delete c[id];else c[id]=n;
-  saveState();renderAll();
-  if(document.getElementById('listPage').classList.contains('open'))renderListPage();
+function addToCart(id){
+  const c=cart();c[id]=(c[id]||0)+1;saveState();renderAll();
+  showToast(`✅ ${products.find(x=>x.id==id)?.name||''} → ${AL().name}`);
 }
-function removeFromCart(id){const c=cart();delete c[id];delete prices()[id];saveState();renderAll();renderListPage();}
-function clearCart(){if(!Object.keys(cart()).length)return;if(confirm('¿Limpiar toda la lista?')){activeList().cart={};activeList().prices={};saveState();renderAll();renderListPage();}}
+function changeQty(id,delta){const c=cart();const n=Math.max(0,(c[id]||0)+delta);if(n===0)delete c[id];else c[id]=n;saveState();renderAll();if(document.getElementById('listPage').classList.contains('open'))renderListPage();}
+function removeFromCart(id){delete cart()[id];delete prices()[id];saveState();renderAll();renderListPage();}
+function clearCart(){if(!Object.keys(cart()).length)return;if(confirm('¿Limpiar toda la lista?')){AL().cart={};AL().prices={};saveState();renderAll();renderListPage();}}
 function toggleCheck(id){checked[id]=!checked[id];renderListPage();updateCounters();}
-
-/* ══════════════════════════════════════
-   PÁGINA DE LISTA — Abrir / Cerrar
-══════════════════════════════════════ */
-function openListPage(){
-  renderListPage();
-  document.getElementById('listPage').classList.add('open');
-  document.body.style.overflow='hidden';
-}
-function closeListPage(){
-  document.getElementById('listPage').classList.remove('open');
-  document.body.style.overflow='';
-  renderAll(); // actualizar contadores
-}
-function switchLpTab(tab,el){
-  lpTab=tab;
-  document.getElementById('tabList').classList.toggle('active',tab==='list');
-  document.getElementById('tabHistory').classList.toggle('active',tab==='history');
-  renderListPage();
-}
-function switchListFromSelect(id){
-  state.activeId=id;shoppingMode=false;checked={};saveState();renderListPage();renderAll();
-}
-
-/* ══════════════════════════════════════
-   LISTAS MÚLTIPLES
-══════════════════════════════════════ */
-function addList(){
-  const n=prompt('Nombre de la nueva lista:','Lista '+(state.lists.length+1));if(!n)return;
-  const l=defaultList(n.trim());state.lists.push(l);state.activeId=l.id;
-  saveState();renderListPage();renderAll();
-}
-function restoreHistory(id){
-  const h=state.history.find(x=>x.id===id);if(!h)return;
-  if(!confirm(`¿Cargar "${h.name}" como nueva lista?`))return;
-  const l=defaultList(h.name+' (copia)');
-  h.items.forEach(item=>{const pr=products.find(p=>normalize(p.name)===normalize(item.name));if(pr){l.cart[pr.id]=item.qty;if(item.price)l.prices[pr.id]=item.price;}});
-  state.lists.push(l);state.activeId=l.id;saveState();lpTab='list';
-  document.getElementById('tabList').classList.add('active');
-  document.getElementById('tabHistory').classList.remove('active');
-  renderListPage();renderAll();
-}
-
-/* ══════════════════════════════════════
-   HISTORIAL
-══════════════════════════════════════ */
-function saveToHistory(){
-  const l=activeList(),c=l.cart,p=l.prices,keys=Object.keys(c).filter(id=>c[id]>0);
-  if(!keys.length)return;
-  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
-  const entry={id:'h'+Date.now(),name:l.name,date:Date.now(),count:keys.length,total,
-    items:keys.map(id=>{const pr=products.find(x=>x.id==id);return pr?{name:pr.name,qty:c[id],unit:pr.unit,price:p[id]||null}:null;}).filter(Boolean)};
-  state.history.push(entry);if(state.history.length>20)state.history.shift();saveState();
-}
 
 /* ══════════════════════════════════════
    MODO COMPRA
 ══════════════════════════════════════ */
-function startShopping(){
-  const keys=Object.keys(cart()).filter(id=>cart()[id]>0);if(!keys.length)return;
-  shoppingMode=true;checked={};renderListPage();updateCounters();
-}
-function exitShopping(){shoppingMode=false;checked={};renderListPage();updateCounters();}
+function startShopping(){const k=Object.keys(cart()).filter(id=>cart()[id]>0);if(!k.length)return;shoppingMode=true;checked={};renderListPage();updateCounters();}
+function exitShopping(){shoppingMode=false;checked={};sortAZ=false;renderListPage();updateCounters();}
 function finishShopping(){
   saveToHistory();
-  if(confirm('¿Limpiar los productos comprados de la lista?')){
-    Object.keys(checked).forEach(id=>{if(checked[id]){delete cart()[id];delete prices()[id];}});
-    saveState();
-  }
+  if(confirm('¿Limpiar los productos comprados de la lista?')){Object.keys(checked).forEach(id=>{if(checked[id]){delete cart()[id];delete prices()[id];}});saveState();}
   shoppingMode=false;checked={};renderListPage();renderAll();
 }
 function uncheckAll(){checked={};renderListPage();}
 
 /* ══════════════════════════════════════
-   PRECIO — Modal tap-to-edit
+   HISTORIAL
 ══════════════════════════════════════ */
-function openPriceModal(id,name,current){
-  pmProductId=id;
-  document.getElementById('pmTitle').textContent='Precio de '+name;
-  document.getElementById('pmInput').value=current>0?current:'';
-  document.getElementById('priceModal').classList.add('open');
-  setTimeout(()=>document.getElementById('pmInput').focus(),100);
+function saveToHistory(){
+  const l=AL(),c=l.cart,p=l.prices,keys=Object.keys(c).filter(id=>c[id]>0);if(!keys.length)return;
+  const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
+  const e={id:'H'+Date.now(),name:l.name,date:Date.now(),count:keys.length,total,
+    items:keys.map(id=>{const pr=products.find(x=>x.id==id);return pr?{name:pr.name,qty:c[id],unit:pr.unit,price:p[id]||null}:null;}).filter(Boolean)};
+  state.history.push(e);if(state.history.length>20)state.history.shift();saveState();
 }
-function closePriceModal(){document.getElementById('priceModal').classList.remove('open');pmProductId=null;}
-function savePriceModal(){
-  const val=parseFloat(document.getElementById('pmInput').value)||null;
-  if(pmProductId!==null){
-    const p=prices();if(val&&val>0)p[pmProductId]=val;else delete p[pmProductId];
-    saveState();
-  }
-  closePriceModal();renderListPage();
+function restoreHistory(id){
+  const h=state.history.find(x=>x.id===id);if(!h)return;
+  if(!confirm(`¿Cargar "${h.name}" como nueva lista?`))return;
+  const l=defaultList(h.name+' (copia)');
+  h.items.forEach(item=>{const pr=products.find(p=>nrm(p.name)===nrm(item.name));if(pr){l.cart[pr.id]=item.qty;if(item.price)l.prices[pr.id]=item.price;}});
+  state.lists.push(l);state.activeId=l.id;saveState();lpTab='list';
+  document.getElementById('tabList').classList.add('active');document.getElementById('tabHistory').classList.remove('active');
+  renderListPage();renderAll();
 }
 
 /* ══════════════════════════════════════
-   PRICE SCRAPER — Jina.ai + Walmart CR
-   Sin API key · Fuente pública · Cache 24h
+   PRICE MODAL — comparador multi-tienda
 ══════════════════════════════════════ */
-const JINA_BASE='https://r.jina.ai/';
-const WALMART_SEARCH='https://www.walmart.co.cr/busca?ft=';
-const PRICE_TTL=24*60*60*1000;
+function openPriceModal(id,name,current){
+  pmProductId=id;pmFetchResults={};
+  document.getElementById('pmTitle').textContent='💰 '+name;
+  document.getElementById('pmInput').value=current>0?current:'';
+  renderPmStores(name,{});
+  document.getElementById('priceModal').classList.add('open');
+  document.body.style.overflow='hidden';
+  // Arrancar fetch de todas las tiendas
+  fetchForModal(id,name);
+  setTimeout(()=>document.getElementById('pmInput').focus(),100);
+}
+function closePriceModal(){document.getElementById('priceModal').classList.remove('open');document.body.style.overflow='';}
+function savePriceModal(){
+  const v=parseFloat(document.getElementById('pmInput').value)||null;
+  if(pmProductId!==null){const p=prices();if(v&&v>0)p[pmProductId]=v;else delete p[pmProductId];saveState();}
+  closePriceModal();renderListPage();
+}
+function renderPmStores(name,results){
+  const el=document.getElementById('pmStores');
+  const entries=Object.entries(results).filter(([,v])=>v&&v.price!=null);
+  const cheapest=entries.length?entries.reduce((a,b)=>a[1].price<b[1].price?a:b):null;
+  el.innerHTML=PRICE_SOURCES.map(src=>{
+    const r=results[src.id];
+    const isLoading=!r&&!Object.keys(results).includes(src.id+':done');
+    const hasPrice=r&&r.price!=null;
+    const isCheap=cheapest&&src.id===cheapest[0];
+    let priceHtml=hasPrice?`<span class="pm-store-price">${fmtP(r.price)}</span>`:
+      isLoading?'<span class="pm-store-price loading-txt">buscando…</span>':'<span class="pm-store-price loading-txt">—</span>';
+    return`<div class="pm-store-row${isCheap?' cheapest':''}${isLoading?' loading':''}" onclick="${hasPrice?`usePriceFromModal(${r.price})`:''}">
+      <div class="pm-store-dot" style="background:${src.color}"></div>
+      <span class="pm-store-name">${src.name}</span>
+      ${priceHtml}
+      ${isCheap?'<span class="pm-cheapest-tag">🏆 Más barato</span>':''}
+    </div>`;
+  }).join('');
+}
+function usePriceFromModal(price){
+  document.getElementById('pmInput').value=Math.round(price);
+}
+async function fetchForModal(productId,name){
+  // Fetch secuencial con delay para no saturar Jina
+  for(const src of PRICE_SOURCES){
+    try{
+      const price=await fetchFromSource(src,name);
+      pmFetchResults[src.id]={price};
+      if(!state.priceCache[name])state.priceCache[name]={};
+      if(price!=null)state.priceCache[name][src.id]={price,updated:Date.now()};
+    }catch(e){
+      pmFetchResults[src.id]={price:null};
+    }
+    pmFetchResults[src.id+':done']=true;
+    if(document.getElementById('priceModal').classList.contains('open'))renderPmStores(name,pmFetchResults);
+    await new Promise(r=>setTimeout(r,1800));
+  }
+  // Si hay precio barato, auto-sugerir en input si está vacío
+  const best=Object.entries(pmFetchResults).filter(([k,v])=>!k.includes(':done')&&v?.price!=null).reduce((a,b)=>(!a||b[1].price<a[1].price)?b:a,null);
+  if(best&&!document.getElementById('pmInput').value){document.getElementById('pmInput').value=Math.round(best[1].price);}
+  saveState();
+}
 
-function queueFetch(productId,productName,evt){
-  if(evt)evt.stopPropagation();
-  const btn=document.getElementById('lf-'+productId);
-  if(btn){btn.classList.add('loading');btn.textContent='⏳';}
-  showToast('🔍 Buscando "'+productName+'" en Walmart CR…');
+/* ══════════════════════════════════════
+   SCRAPER — Jina.ai (gratis, sin API key)
+   Fuentes: Walmart, MaxiPali, AutoMercado, MasxMenos
+══════════════════════════════════════ */
+async function fetchFromSource(src,name){
+  const cached=state.priceCache?.[name]?.[src.id];
+  if(cached&&Date.now()-cached.updated<PRICE_TTL)return cached.price;
+  const url=JINA+src.url(name);
+  const res=await fetch(url,{headers:{'Accept':'text/plain'}});
+  if(!res.ok)return null;
+  const text=await res.text();
+  // Regex para precios costarricenses: ₡1.350 o ₡1,350 o ₡1350
+  const re=/₡\s*([\d]+(?:[.,][\d]+)*)/g;
+  const matches=[...text.matchAll(re)];
+  if(!matches.length)return null;
+  const parsed=matches.map(m=>{
+    let r=m[1];if(r.includes(','))r=r.split(',')[0];return parseInt(r.replace(/\./g,''));
+  }).filter(n=>n>=100&&n<300000);
+  if(!parsed.length)return null;
+  parsed.sort((a,b)=>a-b);
+  return parsed[Math.floor(parsed.length/2)];
+}
+
+// Cola para fetch desde la lista (botón "Ver precios")
+function queueFetch(productId,productName){
+  showToast(`🔍 Buscando "${productName}" en ${PRICE_SOURCES.length} tiendas…`);
   fetchQueue.push({productId,productName});
   if(!fetchBusy)processQueue();
 }
 async function processQueue(){
-  if(!fetchQueue.length){fetchBusy=false;return;}fetchBusy=true;
+  if(!fetchQueue.length){fetchBusy=false;return;}
+  fetchBusy=true;
   const {productId,productName}=fetchQueue.shift();
-  try{
-    const price=await fetchPriceWalmart(productName);
-    const btn=document.getElementById('lf-'+productId);
-    if(price!=null){
-      state.priceCache[productName]={price,source:'Walmart CR',updated:Date.now()};
-      const p=prices();if(!p[productId])p[productId]=price;
-      saveState();renderListPage();updateCounters();
-      showToast('✅ '+productName+': '+fmtPrice(price)+' (Walmart CR)');
-      if(btn){btn.textContent='🔄';btn.classList.remove('loading');}
-    }else{
-      showToast('⚠ Sin precio para "'+productName+'"');
-      if(btn){btn.textContent='🔍';btn.classList.remove('loading');}
-    }
-  }catch(e){
-    showToast('❌ Error de conexión');
-    const btn=document.getElementById('lf-'+productId);
-    if(btn){btn.textContent='🔍';btn.classList.remove('loading');}
+  if(!state.priceCache[productName])state.priceCache[productName]={};
+  let cheapest=null,cheapestSrc=null;
+  for(const src of PRICE_SOURCES){
+    try{
+      const price=await fetchFromSource(src,productName);
+      if(price!=null){
+        state.priceCache[productName][src.id]={price,updated:Date.now()};
+        if(!cheapest||price<cheapest){cheapest=price;cheapestSrc=src.name;}
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,1500));
   }
-  setTimeout(()=>processQueue(),2200);
-}
-async function fetchPriceWalmart(productName){
-  const cached=state.priceCache[productName];
-  if(cached&&Date.now()-cached.updated<PRICE_TTL)return cached.price;
-  const url=JINA_BASE+WALMART_SEARCH+encodeURIComponent(productName);
-  const res=await fetch(url,{headers:{'Accept':'text/plain'}});
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  const text=await res.text();
-  const re=/₡\s*([\d]+(?:[.,][\d]+)*)/g;
-  const matches=[...text.matchAll(re)];
-  if(!matches.length)return null;
-  const parsed=matches.map(m=>{let r=m[1];if(r.includes(','))r=r.split(',')[0];return parseInt(r.replace(/\./g,''));}).filter(n=>n>=100&&n<300000);
-  if(!parsed.length)return null;
-  parsed.sort((a,b)=>a-b);return parsed[Math.floor(parsed.length/2)];
+  if(cheapest!=null){
+    const p=prices();if(!p[productId])p[productId]=cheapest;
+    saveState();if(document.getElementById('listPage').classList.contains('open'))renderListPage();
+    showToast(`✅ ${productName}: ${fmtP(cheapest)} (${cheapestSrc})`);
+  }else showToast(`⚠ Sin precios para "${productName}"`);
+  setTimeout(()=>processQueue(),500);
 }
 async function fetchAllPrices(){
-  const c=cart(),keys=Object.keys(c).filter(id=>c[id]>0);
-  if(!keys.length){alert('Agregá productos primero.');return;}
-  showToast('⏳ Buscando precios de '+keys.length+' productos…');
-  keys.forEach(id=>{const pr=products.find(x=>x.id==id);if(pr)queueFetch(id,pr.name);});
+  const c=cart(),keys=Object.keys(c).filter(id=>c[id]>0);if(!keys.length){alert('Agregá productos primero.');return;}
+  showToast(`⏳ Buscando precios en ${PRICE_SOURCES.length} tiendas…`);
+  keys.forEach(id=>{const pr=products.find(x=>x.id==id);if(pr)fetchQueue.push({productId:id,productName:pr.name});});
+  if(!fetchBusy)processQueue();
 }
 function showToast(msg){
   const t=document.getElementById('scraperToast');t.textContent=msg;t.classList.add('show');
@@ -1825,11 +2257,10 @@ function showToast(msg){
    COMPARTIR
 ══════════════════════════════════════ */
 function shareList(){
-  const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);
-  if(!keys.length){alert('La lista está vacía.');return;}
-  const lines=keys.map(id=>{const pr=products.find(x=>x.id==id);if(!pr)return'';const pv=p[id],qty=c[id]||1;return`${pr.emoji} ${qty} ${pr.unit} — ${pr.name}${pv?'  '+fmtPrice(pv*qty):''}`;}).filter(Boolean);
+  const c=cart(),p=prices(),keys=Object.keys(c).filter(id=>c[id]>0);if(!keys.length){alert('La lista está vacía.');return;}
+  const lines=keys.map(id=>{const pr=products.find(x=>x.id==id);if(!pr)return'';const pv=p[id],qty=c[id]||1;return`${pr.emoji} ${qty} ${pr.unit} — ${pr.name}${pv?'  '+fmtP(pv*qty):''}`;}).filter(Boolean);
   const total=keys.reduce((s,id)=>s+(p[id]?(p[id]*(c[id]||1)):0),0);
-  const text=`🛒 *${activeList().name}*\n\n${lines.join('\n')}${total>0?'\n\n💰 Total estimado: '+fmtPrice(total):''}`;
+  const text=`🛒 *${AL().name}*\n\n${lines.join('\n')}${total>0?'\n\n💰 Total: '+fmtP(total):''}`;
   if(navigator.share)navigator.share({title:'Lista de Víveres',text});
   else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>showToast('✅ Lista copiada'));
   else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('✅ Lista copiada');}
@@ -1840,8 +2271,7 @@ function shareList(){
 ══════════════════════════════════════ */
 function openModal(){
   const q=document.getElementById('searchInput').value.trim();if(q)document.getElementById('customName').value=q;
-  document.getElementById('modal').classList.add('open');
-  document.body.style.overflow='hidden';
+  document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
   setTimeout(()=>document.getElementById('customName').focus(),100);
 }
 function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
@@ -1855,10 +2285,15 @@ function addCustomProduct(){
 }
 
 /* ══════════════════════════════════════
-   KEYBOARD & OVERLAYS
+   CLOSE ALL
 ══════════════════════════════════════ */
+function closeAll(){
+  closeModal();closePriceModal();closeListSwitcher();
+  // No cerrar listPage al hacer click en overlay si está abierto
+}
+document.getElementById('overlay').addEventListener('click',()=>{closeListSwitcher();closeModal();closePriceModal();});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeModal();closePriceModal();closeListPage();}
+  if(e.key==='Escape'){closeAll();closeListPage();}
   if(e.key==='Enter'){
     if(document.getElementById('modal').classList.contains('open'))addCustomProduct();
     if(document.getElementById('priceModal').classList.contains('open'))savePriceModal();
