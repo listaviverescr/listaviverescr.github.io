@@ -757,6 +757,14 @@ header{
 .hdr-list-btn{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:100px;padding:6px 12px;color:#fff;cursor:pointer;font-size:13px;font-weight:600;max-width:140px;transition:background .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .hdr-list-btn:hover{background:rgba(255,255,255,.28)}
 .hdr-list-arr{font-size:10px;opacity:.8;flex-shrink:0}
+.hdr-new-list-btn{
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);
+  border-radius:50%;color:#fff;font-size:20px;font-weight:700;
+  width:34px;height:34px;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;line-height:1;
+}
+.hdr-new-list-btn:hover{background:rgba(255,255,255,.35)}
 .active-list-bar{background:var(--green-lt);border-bottom:1px solid rgba(22,163,74,.2);padding:5px 14px;font-size:12px;color:var(--green-dk);}
 .active-list-bar strong{font-weight:700}
 /* List Switcher Sheet */
@@ -890,6 +898,8 @@ header{
     <span id="hdrListName">Mi Lista</span>
     <span class="hdr-list-arr">▾</span>
   </button>
+  <!-- Nueva lista — siempre visible -->
+  <button class="hdr-new-list-btn" onclick="openWizard()" title="Nueva lista">＋</button>
   <button class="cart-pill" onclick="openListPage()">
     🛍 <span class="badge" id="hdrCount">0</span>
   </button>
@@ -1089,7 +1099,7 @@ header{
       <div class="wz-dot" id="wdot2"></div>
     </div>
     <span id="wzStepLabel" style="font-size:12px;color:var(--gray)">Paso 1 de 3</span>
-    <button class="wz-skip" onclick="skipWizard()">Saltar →</button>
+    <button class="wz-skip" id="wzSkipBtn" onclick="skipWizard()">Saltar →</button>
   </div>
 
   <!-- Paso 1: Nombre -->
@@ -1640,16 +1650,23 @@ let fetchQueue=[],fetchBusy=false,catsOpenState=true;
 let pmProductId=null,pmFetchResults={};
 let sortAZ=false;  // false = orden agregado, true = A-Z
 
-function defaultList(name){return{id:'L'+Date.now(),name:name||'Lista '+(state.lists.length+1),cart:{},prices:{},budget:null};}
+function defaultList(name){return{id:'L'+Date.now(),name:name||'Nueva lista',cart:{},prices:{},budget:null};}
 function loadState(){
-  try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s?.lists?.length)return s;}catch(e){}
-  const l={id:'L0',name:'Mi Lista',cart:{},prices:{},budget:null};
-  return{lists:[l],activeId:'L0',history:[],priceCache:{}};
+  try{
+    const s=JSON.parse(localStorage.getItem(SK)||'null');
+    // Solo restaurar si tiene datos válidos Y el usuario los creó (lists puede ser vacío)
+    if(s&&Array.isArray(s.lists)) return s;
+  }catch(e){}
+  // Primera vez: sin listas — el wizard las crea
+  return{lists:[],activeId:null,history:[],priceCache:{}};
 }
 function saveState(){localStorage.setItem(SK,JSON.stringify(state));}
-function AL(){return state.lists.find(l=>l.id===state.activeId)||state.lists[0];}
-function cart(){return AL().cart;}
-function prices(){return AL().prices;}
+function AL(){
+  if(!state.lists.length) return{cart:{},prices:{},budget:null,name:''};
+  return state.lists.find(l=>l.id===state.activeId)||state.lists[0];
+}
+function cart(){return AL().cart||{};}
+function prices(){return AL().prices||{};}
 
 let products=(function(){
   try{const s=JSON.parse(localStorage.getItem('viv_products')||'null');if(s?.length)return s;}catch(e){}
@@ -1807,103 +1824,76 @@ function addListFromSwitcher(){
 let wzStep=0;
 const WZ_STEPS=3;
 
-function openWizard(isFirst=false){
+function openWizard(){
   wzStep=0;
   document.getElementById('wzName').value='';
   document.getElementById('wzBudget').value='';
   document.querySelectorAll('.wz-sug').forEach(s=>s.classList.remove('sel'));
+  // Mostrar "Saltar" solo cuando ya hay listas (lista adicional, no primer uso)
+  document.getElementById('wzSkipBtn').style.display=state.lists.length>0?'block':'none';
   wzRender();
   document.getElementById('wizard').classList.add('open');
   document.body.style.overflow='hidden';
   setTimeout(()=>document.getElementById('wzName').focus(),200);
 }
-
 function closeWizard(){
   document.getElementById('wizard').classList.remove('open');
   document.body.style.overflow='';
 }
-
 function skipWizard(){
-  // Crear lista con lo que haya hasta ahora
-  wzFinish();
+  if(state.lists.length>0) closeWizard(); // solo si ya hay listas
 }
-
 function wzRender(){
-  // Mostrar/ocultar pasos
-  for(let i=0;i<WZ_STEPS;i++){
-    const el=document.getElementById('wzStep'+i);
-    if(el) el.style.display=i===wzStep?'flex':'none';
-  }
-  // Dots
-  for(let i=0;i<WZ_STEPS;i++){
-    const d=document.getElementById('wdot'+i);
-    if(!d)continue;
-    d.classList.remove('active','done');
-    if(i===wzStep)d.classList.add('active');
-    else if(i<wzStep)d.classList.add('done');
-  }
-  // Labels
+  for(let i=0;i<WZ_STEPS;i++){const el=document.getElementById('wzStep'+i);if(el)el.style.display=i===wzStep?'flex':'none';}
+  for(let i=0;i<WZ_STEPS;i++){const d=document.getElementById('wdot'+i);if(!d)continue;d.classList.remove('active','done');if(i===wzStep)d.classList.add('active');else if(i<wzStep)d.classList.add('done');}
   document.getElementById('wzStepLabel').textContent=`Paso ${wzStep+1} de ${WZ_STEPS}`;
   document.getElementById('wzBtnBack').style.display=wzStep>0?'block':'none';
-  const btn=document.getElementById('wzBtnNext');
-  btn.textContent=wzStep===WZ_STEPS-1?'✅ Crear lista':'Siguiente →';
-  // Resumen en paso 3
+  document.getElementById('wzBtnNext').textContent=wzStep===WZ_STEPS-1?'✅ Crear lista':'Siguiente →';
   if(wzStep===2) wzFillSummary();
 }
-
 function wzPickSug(el,val){
   document.getElementById('wzName').value=val;
   document.querySelectorAll('#wzSuggestions .wz-sug').forEach(s=>s.classList.remove('sel'));
   el.classList.add('sel');
 }
-
 function wzPickBudget(el,val){
   document.getElementById('wzBudget').value=val;
   document.querySelectorAll('#wzStep1 .wz-sug').forEach(s=>s.classList.remove('sel'));
   el.classList.add('sel');
 }
-
 function wzFillSummary(){
-  const name=document.getElementById('wzName').value.trim()||`Lista ${state.lists.length+1}`;
+  const name=document.getElementById('wzName').value.trim()||'Nueva lista';
   const budget=parseFloat(document.getElementById('wzBudget').value)||null;
   document.getElementById('wzSumName').textContent=name;
   document.getElementById('wzSumBudget').textContent=budget?fmtP(budget):'Sin definir';
 }
-
 function wzNext(){
-  if(wzStep===WZ_STEPS-1){ wzFinish(); return; }
-  wzStep=Math.min(wzStep+1, WZ_STEPS-1);
+  if(wzStep===WZ_STEPS-1){wzFinish();return;}
+  // Validar: el nombre es obligatorio en el paso 0
+  if(wzStep===0){
+    const n=document.getElementById('wzName').value.trim();
+    if(!n){
+      const inp=document.getElementById('wzName');
+      inp.style.borderColor='var(--red)';inp.focus();
+      setTimeout(()=>inp.style.borderColor='',1800);
+      return;
+    }
+  }
+  wzStep=Math.min(wzStep+1,WZ_STEPS-1);
   wzRender();
-  // Focus al input del nuevo paso
-  const inputs={1:'wzBudget'};
-  if(inputs[wzStep]) setTimeout(()=>document.getElementById(inputs[wzStep])?.focus(),100);
+  if(wzStep===1) setTimeout(()=>document.getElementById('wzBudget')?.focus(),100);
 }
-
-function wzBack(){
-  wzStep=Math.max(wzStep-1,0);
-  wzRender();
-}
-
+function wzBack(){wzStep=Math.max(wzStep-1,0);wzRender();}
 function wzFinish(){
   const name=document.getElementById('wzName').value.trim()||`Lista ${state.lists.length+1}`;
   const budget=parseFloat(document.getElementById('wzBudget').value)||null;
-  const l=defaultList(name);
-  if(budget)l.budget=budget;
-  state.lists.push(l);
-  state.activeId=l.id;
-  saveState();
-  closeWizard();
-  renderAll();
-  showToast(`✅ "${name}" creada — empezá a agregar productos`);
+  const l=defaultList(name);if(budget)l.budget=budget;
+  state.lists.push(l);state.activeId=l.id;saveState();
+  closeWizard();renderAll();
+  showToast(`✅ "${name}" creada — ¡empezá a agregar productos!`);
 }
 
-// Primera vez: mostrar wizard automáticamente
-(function firstRun(){
-  if(!localStorage.getItem('viv_seen')&&Object.keys(cart()).length===0){
-    localStorage.setItem('viv_seen','1');
-    setTimeout(()=>openWizard(true),600);
-  }
-})();
+// Primera vez: mostrar wizard automáticamente — YA NO está acá, está en init()
 function deleteList(id,evt){
   evt.stopPropagation();
   if(state.lists.length<=1){alert('No podés eliminar la única lista.');return;}
@@ -2301,8 +2291,24 @@ document.addEventListener('keydown',e=>{
 });
 document.getElementById('priceModal').addEventListener('click',function(e){if(e.target===this)closePriceModal();});
 
-/* Init */
-renderAll();
+/* ══════════════════════════════════════
+   INIT — wizard si no hay listas, app si sí hay
+══════════════════════════════════════ */
+function init(){
+  if(state.lists.length===0){
+    // Sin listas → wizard obligatorio (sin "Saltar")
+    wzStep=0; wzRender();
+    document.getElementById('wizard').classList.add('open');
+    document.body.style.overflow='hidden';
+    // Ocultar el botón Saltar en el primer uso
+    document.getElementById('wzSkipBtn').style.display='none';
+    setTimeout(()=>document.getElementById('wzName').focus(),200);
+  } else {
+    renderAll();
+  }
+}
+init();
+
 </script>
 </body>
 </html>
